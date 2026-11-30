@@ -1610,7 +1610,68 @@ function renderBasicLesson(){const q=lessonQuestion(),locked=lesson.phase!=='ans
 function renderCoefficients(q,locked){const row=document.createElement('div');row.className='coeff-row';q.payload.species.forEach((species,i)=>{if(i){const sep=document.createElement('span');sep.textContent=q.payload.sides[i]!==q.payload.sides[i-1]?' → ':' + ';row.append(sep)}const term=document.createElement('label');term.className='coeff-term';term.append(document.createTextNode(species));const select=document.createElement('select');select.setAttribute('aria-label',species+'の係数');select.dataset.coefficient=i;select.disabled=locked;for(let n=0;n<=12;n++){const option=document.createElement('option');option.value=n;option.textContent=n?String(n):'？';select.append(option)}select.value=lesson.coefficients[i]||0;select.onchange=()=>{lesson.coefficients[i]=Number(select.value)};term.append(select);row.append(term)});$('lessonActivity').append(row);const p=document.createElement('p');p.className='battle-conditions';p.textContent='係数を選ぶ（1も選びます）';$('lessonActivity').append(p)}
 const matchLabels={CaCl2aq:'CaCl₂水溶液',AgCls:'固体のAgCl',Cus:'金属Cu','Ca2+':'Ca²⁺','Cl-':'Cl⁻',AgCl:'AgCl',Cu:'Cu'};
 function groupLabel(group){return group.map(id=>matchLabels[id]||id).join(' ＋ ')}
-function renderMatching(q,locked){if(!lesson.layout)lesson.layout={left:shuffledCopy(q.payload.leftIds),right:shuffledCopy(q.payload.rightGroups.map((group,i)=>({id:String(i),group})))};const cols=document.createElement('div');cols.className='match-columns';const left=document.createElement('div'),right=document.createElement('div');left.innerHTML='<h3>① 物質を選ぶ</h3>';right.innerHTML='<h3>② 表し方を選ぶ</h3>';for(const id of lesson.layout.left){const b=document.createElement('button');b.type='button';b.textContent=matchLabels[id];b.disabled=locked;b.setAttribute('aria-pressed',String(lesson.selectedLeft===id));b.dataset.matchLeft=id;const small=document.createElement('small');small.textContent=lesson.mapping[id]!==undefined?groupLabel(q.payload.rightGroups[Number(lesson.mapping[id])]):'未回答';b.append(small);b.onclick=()=>{lesson.selectedLeft=id;lesson.message='右の表し方を選びます。';renderLesson()};left.append(b)}for(const option of lesson.layout.right){const b=document.createElement('button');b.type='button';b.disabled=locked;b.dataset.matchRight=option.id;b.setAttribute('aria-label',groupLabel(option.group));const particles=document.createElement('div');particles.className='particle-group';for(const id of option.group){const part=document.createElement('i');part.textContent=matchLabels[id]||id;if(!id.includes('+')&&!id.includes('-'))part.className='solid';particles.append(part)}b.append(particles);const note=document.createElement('small');note.textContent=option.group.length>1?'独立したイオン':'固体のまとまり';b.append(note);b.onclick=()=>{if(!lesson.selectedLeft){lesson.message='先に左の物質を選んでください。';renderAnswerNotice('lessonInputNotice',lesson);return}const used=Object.entries(lesson.mapping).find(([id,value])=>id!==lesson.selectedLeft&&value===option.id);if(used){lesson.message='その表し方は別の物質で選択済みです。変更する物質を選び直してください。';renderAnswerNotice('lessonInputNotice',lesson);return}lesson.mapping[lesson.selectedLeft]=option.id;lesson.selectedLeft=null;lesson.message='';renderLesson()};right.append(b)}cols.append(left,right);$('lessonActivity').append(cols)}
+function renderMatching(q,locked){
+ if(!lesson.layout)lesson.layout={
+  left:shuffledCopy(q.payload.leftIds),
+  right:shuffledCopy(q.payload.rightGroups.map((group,i)=>({id:String(i),group})))
+ };
+ const cols=document.createElement('div'),left=document.createElement('div'),right=document.createElement('div');
+ cols.className='match-columns';
+ left.innerHTML='<h3>① 物質を選ぶ</h3>';
+ right.innerHTML='<h3>② 表し方を選ぶ</h3>';
+ for(const id of lesson.layout.left){
+  const button=courseButton(matchLabels[id],()=>{
+   lesson.selectedLeft=id;lesson.message='右の表し方を選びます。';renderLesson();
+  },locked,lesson.selectedLeft===id);
+  button.dataset.matchLeft=id;
+  const label=document.createElement('small'),value=lesson.mapping[id];
+  label.textContent=value===undefined?'未回答':groupLabel(q.payload.rightGroups[Number(value)]);
+  button.append(label);left.append(button);
+ }
+ for(const option of lesson.layout.right){
+  const button=courseButton('',()=>{
+   const selected=lesson.selectedLeft;
+   if(!selected){
+    lesson.message='先に左の物質を選んでください。';
+    renderAnswerNotice('lessonInputNotice',lesson);
+    return;
+   }
+   const previous=lesson.mapping[selected];
+   const other=Object.keys(lesson.mapping).find(id=>id!==selected&&lesson.mapping[id]===option.id);
+   if(other){
+    if(previous===undefined)delete lesson.mapping[other];
+    else lesson.mapping[other]=previous;
+   }
+   lesson.mapping[selected]=option.id;
+   lesson.selectedLeft=null;
+   lesson.message=other?(previous===undefined?matchLabels[other]+'を未回答に戻しました。':'2組の対応を入れ替えました。'):'';
+   renderLesson();
+  },locked);
+  button.removeAttribute('aria-pressed');
+  button.dataset.matchRight=option.id;
+  button.setAttribute('aria-label',groupLabel(option.group));
+  const particles=document.createElement('div');
+  particles.className='particle-group';
+  for(const id of option.group){
+   const part=document.createElement('i');part.textContent=matchLabels[id]||id;
+   if(!id.includes('+')&&!id.includes('-'))part.className='solid';
+   particles.append(part);
+  }
+  const note=document.createElement('small');
+  note.textContent=option.group.length>1?'独立したイオン':'固体のまとまり';
+  button.append(particles,note);right.append(button);
+ }
+ cols.append(left,right);$('lessonActivity').append(cols);
+ if(!locked&&Object.keys(lesson.mapping).length){
+  const reset=courseButton('対応を全部やり直す',()=>{
+   lesson.mapping={};lesson.selectedLeft=null;
+   lesson.message='対応を解除しました。左の物質を選んでください。';
+   renderLesson();
+  });
+  reset.id='resetMatching';
+  $('lessonActivity').append(reset);
+ }
+}
 function checkBasicFoundation(e){if(e)e.preventDefault();if(!lesson||lesson.phase!=='answer')return;if(!readyBeforeAnswer(lesson))return;const q=lessonQuestion();let ok=false;
  if(q.format==='number'){const raw=normalizeNumber($('lessonInput').value);lesson.input=raw;if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)||!Number.isFinite(Number(raw))){lesson.message='数値を入力してください。';renderLesson();return}ok=Math.abs(Number(raw)-Number(q.answer.value))<=Math.abs(Number(q.answer.value))*1e-10;if(ok&&!answerFormatOK(q,raw)){if(courseKind()==='final'){recordCourseAnswer(false);return}lesson.message=numberFormatNotice(q)+' 表記を整える間は攻撃されません。';renderLesson();return}}
  if(q.format==='coefficients'){const a=lesson.coefficients;if(q.payload.species.some((_,i)=>!Number.isInteger(a[i])||a[i]<1)){lesson.message='すべての係数を選んでください。';renderLesson();return}ok=q.answer.coefficients.every((n,i)=>n===a[i]);if(!ok&&a.every((n,i)=>n*q.answer.coefficients[0]===q.answer.coefficients[i]*a[0])){if(courseKind()==='final'){recordCourseAnswer(false);return}lesson.message='原子数は合っています。全体を共通の整数で割り、最簡整数比へ整えましょう。';renderLesson();return}}
