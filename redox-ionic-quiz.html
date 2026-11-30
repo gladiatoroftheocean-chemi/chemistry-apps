@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>イオン反応式の係数決定クイズ（全10問）</title>
+  <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eff6ff;
+  --border: #e2e8f0;
+  --correct: #15803d;
+  --correct-bg: #f0fdf4;
+  --correct-border: #86efac;
+  --wrong: #b91c1c;
+  --wrong-bg: #fef2f2;
+  --wrong-border: #fca5a5;
+  --coef: #2563eb;
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.app-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.app-header h1 {
+  margin: 0 0 8px;
+  font-size: 1.65rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.intro-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.intro-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.intro-box ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #334155;
+}
+
+.intro-box li + li {
+  margin-top: 6px;
+}
+
+.options-row {
+  margin-bottom: 20px;
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #334155;
+  user-select: none;
+}
+
+.toggle-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+}
+
+.btn-secondary:hover {
+  background: #dbeafe;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  padding: 6px 12px;
+}
+
+.btn-ghost:hover {
+  background: #f8fafc;
+  color: var(--text);
+}
+
+.btn-large {
+  width: 100%;
+  padding: 14px 24px;
+  font-size: 1.05rem;
+}
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.counter {
+  color: var(--primary);
+}
+
+.score-live {
+  color: var(--muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+
+.prompt-text {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.coef-inline {
+  font-family: "Times New Roman", Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--coef);
+}
+
+.equation-box {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.eq-coef {
+  font-family: "Times New Roman", Georgia, serif;
+  font-style: italic;
+  color: var(--coef);
+  margin-right: 2px;
+}
+
+.eq-arrow {
+  margin: 0 10px;
+  color: #475569;
+}
+
+.eq-plus {
+  margin: 0 8px;
+  color: #475569;
+}
+
+.hint-area {
+  margin-bottom: 18px;
+}
+
+.hint-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  color: #92400e;
+  font-size: 0.92rem;
+}
+
+.choices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.choice-btn:disabled {
+  cursor: default;
+}
+
+.choice-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.choice-btn.is-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+
+.choice-btn.is-correct .choice-label {
+  background: var(--correct);
+  color: #ffffff;
+}
+
+.choice-btn.is-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.choice-btn.is-wrong .choice-label {
+  background: var(--wrong);
+  color: #ffffff;
+}
+
+.feedback-box {
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+}
+
+.feedback-box.correct {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+}
+
+.feedback-box.wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+}
+
+.feedback-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+
+.feedback-box.correct .feedback-title {
+  color: var(--correct);
+}
+
+.feedback-box.wrong .feedback-title {
+  color: var(--wrong);
+}
+
+.feedback-text {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  color: #1e293b;
+}
+
+.feedback-equation {
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 8px;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.action-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.result-summary {
+  text-align: center;
+  padding: 12px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.result-rank {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.result-score-wrap {
+  margin-bottom: 8px;
+}
+
+.result-score {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.result-total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.result-message {
+  margin: 0;
+  color: #334155;
+  font-size: 0.98rem;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.review-section h3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f8fafc;
+}
+
+.review-item.ok {
+  border-left: 5px solid var(--correct);
+}
+
+.review-item.ng {
+  border-left: 5px solid var(--wrong);
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.review-status.ok {
+  color: var(--correct);
+}
+
+.review-status.ng {
+  color: var(--wrong);
+}
+
+.review-eq {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.review-detail {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.app-footer {
+  text-align: center;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 18px 16px;
+  }
+
+  .equation-box {
+    font-size: 1.2rem;
+    padding: 16px 10px;
+  }
+
+  .choices-grid {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="badge">化学基礎・化学 / 酸化還元反応</div>
+      <h1>イオン反応式の係数決定クイズ</h1>
+      <p class="subtitle">原子の数だけでなく、両辺の電荷の和（やり取りする電子数）を合わせよう</p>
+    </header>
+
+    <main id="start-screen" class="card">
+      <div class="intro-box">
+        <h2>ルール</h2>
+        <ul>
+          <li>全10問の4択クイズです（ログイン不要・自動採点）。</li>
+          <li>反応式の係数 <span class="coef-inline">(a, b, c, d)</span> の正しい組み合わせを選んでください。</li>
+          <li>解答後すぐに正誤と解説（電子のやり取り・電荷の確認）が表示されます。</li>
+        </ul>
+      </div>
+
+      <div class="options-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="shuffle-questions" />
+          <span>出題順をシャッフルする</span>
+        </label>
+      </div>
+
+      <button id="start-btn" class="btn btn-primary btn-large">クイズを始める</button>
+    </main>
+
+    <main id="quiz-screen" class="card hidden">
+      <div class="quiz-meta">
+        <span id="question-counter" class="counter">Q1 / 10</span>
+        <span id="score-live" class="score-live">正解: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <p class="prompt-text">
+        次のイオン反応式の係数 <span class="coef-inline">(a, b, c, d)</span> の組み合わせとして正しいものはどれですか。
+      </p>
+
+      <div id="equation-box" class="equation-box" aria-live="polite"></div>
+
+      <div class="hint-area">
+        <button id="hint-btn" class="btn btn-ghost" type="button">ヒントを見る</button>
+        <div id="hint-box" class="hint-box hidden"></div>
+      </div>
+
+      <div id="choices-container" class="choices-grid"></div>
+
+      <div id="feedback-box" class="feedback-box hidden" aria-live="polite">
+        <div id="feedback-title" class="feedback-title"></div>
+        <p id="feedback-text" class="feedback-text"></p>
+        <div id="feedback-equation" class="feedback-equation"></div>
+      </div>
+
+      <div class="action-row">
+        <button id="next-btn" class="btn btn-primary hidden" type="button">次の問題へ</button>
+      </div>
+    </main>
+
+    <main id="result-screen" class="card hidden">
+      <div class="result-summary">
+        <div id="result-rank" class="result-rank"></div>
+        <div class="result-score-wrap">
+          <span id="result-score" class="result-score">0</span>
+          <span id="result-total" class="result-total">/ 10</span>
+        </div>
+        <p id="result-message" class="result-message"></p>
+      </div>
+
+      <div class="result-actions">
+        <button id="retry-wrong-btn" class="btn btn-secondary hidden" type="button">間違えた問題だけ解き直す</button>
+        <button id="restart-btn" class="btn btn-primary" type="button">最初からもう一度挑戦</button>
+      </div>
+
+      <section class="review-section">
+        <h3>解答一覧・復習</h3>
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>イオン反応式の係数決定 演習用Webクイズ</p>
+    </footer>
+  </div>
+
+  <script>
+const QUESTIONS = [
+  {
+    id: 1,
+    equationHtml: `<span class="eq-coef">a</span>Ag<sup>+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Cu<span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Ag<span class="eq-plus">+</span><span class="eq-coef">d</span>Cu<sup>2+</sup>`,
+    completedHtml: `2Ag<sup>+</sup> + Cu &rarr; 2Ag + Cu<sup>2+</sup>`,
+    correct: "(2, 1, 2, 1)",
+    choices: ["(2, 1, 2, 1)", "(1, 1, 1, 1)", "(1, 2, 1, 2)", "(2, 2, 2, 1)"],
+    hint: "CuがCu2+になるときに電子を2個放出します。Ag+は1個につき電子を1個受け取ります。",
+    explanation: "Cuは電子を2個放出し（Cu → Cu2+ + 2e−）、Ag+は1個につき電子を1個受け取ります（Ag+ + e− → Ag）。電子数を2個で揃えるためAg側を2倍します。電荷は左辺 2(+1) = +2、右辺 (+2) = +2 で一致します。"
+  },
+  {
+    id: 2,
+    equationHtml: `<span class="eq-coef">a</span>Fe<sup>3+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Sn<sup>2+</sup><span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Fe<sup>2+</sup><span class="eq-plus">+</span><span class="eq-coef">d</span>Sn<sup>4+</sup>`,
+    completedHtml: `2Fe<sup>3+</sup> + Sn<sup>2+</sup> &rarr; 2Fe<sup>2+</sup> + Sn<sup>4+</sup>`,
+    correct: "(2, 1, 2, 1)",
+    choices: ["(2, 1, 2, 1)", "(1, 1, 1, 1)", "(1, 2, 1, 2)", "(3, 2, 3, 2)"],
+    hint: "Sn2+からSn4+へは電子2個分の変化、Fe3+からFe2+へは電子1個分の変化です。",
+    explanation: "Sn2+は電子を2個放出してSn4+になり、Fe3+は電子を1個受け取ってFe2+になります。やり取りする電子数を2個に揃えるためFe側を2倍します。電荷は左辺 2(+3)+(+2) = +8、右辺 2(+2)+(+4) = +8 です。"
+  },
+  {
+    id: 3,
+    equationHtml: `<span class="eq-coef">a</span>Ag<sup>+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Al<span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Ag<span class="eq-plus">+</span><span class="eq-coef">d</span>Al<sup>3+</sup>`,
+    completedHtml: `3Ag<sup>+</sup> + Al &rarr; 3Ag + Al<sup>3+</sup>`,
+    correct: "(3, 1, 3, 1)",
+    choices: ["(3, 1, 3, 1)", "(1, 1, 1, 1)", "(2, 1, 2, 1)", "(1, 3, 1, 3)"],
+    hint: "AlがAl3+になるとき電子を3個放出します。Ag+は何個必要でしょうか。",
+    explanation: "Alは電子を3個放出し（Al → Al3+ + 3e−）、Ag+は1個につき電子を1個受け取ります。電子数を3個で揃えるためAg側を3倍します。電荷は両辺とも +3 で一致します。"
+  },
+  {
+    id: 4,
+    equationHtml: `<span class="eq-coef">a</span>Cu<sup>2+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Al<span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Cu<span class="eq-plus">+</span><span class="eq-coef">d</span>Al<sup>3+</sup>`,
+    completedHtml: `3Cu<sup>2+</sup> + 2Al &rarr; 3Cu + 2Al<sup>3+</sup>`,
+    correct: "(3, 2, 3, 2)",
+    choices: ["(3, 2, 3, 2)", "(2, 3, 2, 3)", "(1, 1, 1, 1)", "(3, 1, 3, 1)"],
+    hint: "受け取る電子数「2」と放出する電子数「3」の最小公倍数6で揃えます。",
+    explanation: "Cu2+は電子を2個受け取り、Alは電子を3個放出します。最小公倍数の6個で電子数を揃えるため、Cu側を3倍、Al側を2倍にします。電荷は両辺とも +6 で一致します。"
+  },
+  {
+    id: 5,
+    equationHtml: `<span class="eq-coef">a</span>Au<sup>3+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Cu<span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Au<span class="eq-plus">+</span><span class="eq-coef">d</span>Cu<sup>2+</sup>`,
+    completedHtml: `2Au<sup>3+</sup> + 3Cu &rarr; 2Au + 3Cu<sup>2+</sup>`,
+    correct: "(2, 3, 2, 3)",
+    choices: ["(2, 3, 2, 3)", "(3, 2, 3, 2)", "(1, 1, 1, 1)", "(2, 1, 2, 1)"],
+    hint: "Au3+は電子を3個受け取り、Cuは電子を2個放出します。最小公倍数は6です。",
+    explanation: "Au3+は電子を3個受け取り、Cuは電子を2個放出します。電子数を最小公倍数の6個で揃えるため、Au側を2倍、Cu側を3倍にします。電荷は両辺とも +6 で一致します。"
+  },
+  {
+    id: 6,
+    equationHtml: `<span class="eq-coef">a</span>Cl<sub>2</sub><span class="eq-plus">+</span><span class="eq-coef">b</span>Fe<sup>2+</sup><span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Cl<sup>&minus;</sup><span class="eq-plus">+</span><span class="eq-coef">d</span>Fe<sup>3+</sup>`,
+    completedHtml: `Cl<sub>2</sub> + 2Fe<sup>2+</sup> &rarr; 2Cl<sup>&minus;</sup> + 2Fe<sup>3+</sup>`,
+    correct: "(1, 2, 2, 2)",
+    choices: ["(1, 2, 2, 2)", "(1, 1, 2, 1)", "(2, 2, 4, 2)", "(1, 2, 1, 2)"],
+    hint: "Cl2が2Cl−になるとき、電子を合計2個受け取ります。Fe2+の係数に注意しましょう。",
+    explanation: "Cl2 1分子が2個のCl−になるとき電子を2個受け取ります（Cl2 + 2e− → 2Cl−）。Fe2+は1個につき電子を1個放出するためFe側を2倍にします。電荷は左辺 0+2(+2) = +4、右辺 2(−1)+2(+3) = +4 です。"
+  },
+  {
+    id: 7,
+    equationHtml: `<span class="eq-coef">a</span>Fe<sup>3+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>I<sup>&minus;</sup><span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Fe<sup>2+</sup><span class="eq-plus">+</span><span class="eq-coef">d</span>I<sub>2</sub>`,
+    completedHtml: `2Fe<sup>3+</sup> + 2I<sup>&minus;</sup> &rarr; 2Fe<sup>2+</sup> + I<sub>2</sub>`,
+    correct: "(2, 2, 2, 1)",
+    choices: ["(2, 2, 2, 1)", "(1, 2, 1, 1)", "(2, 1, 2, 1)", "(1, 1, 1, 1)"],
+    hint: "I2を1個つくるにはI−が2個必要で、そのとき電子が2個放出されます。",
+    explanation: "2個のI−からI2が1分子できるとき電子を2個放出します（2I− → I2 + 2e−）。Fe3+は1個につき電子を1個受け取るためFe側を2倍にします。電荷は左辺 2(+3)+2(−1) = +4、右辺 2(+2)+0 = +4 です。"
+  },
+  {
+    id: 8,
+    equationHtml: `<span class="eq-coef">a</span>Au<sup>3+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Fe<sup>2+</sup><span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Au<span class="eq-plus">+</span><span class="eq-coef">d</span>Fe<sup>3+</sup>`,
+    completedHtml: `Au<sup>3+</sup> + 3Fe<sup>2+</sup> &rarr; Au + 3Fe<sup>3+</sup>`,
+    correct: "(1, 3, 1, 3)",
+    choices: ["(1, 3, 1, 3)", "(3, 1, 3, 1)", "(1, 1, 1, 1)", "(2, 3, 2, 3)"],
+    hint: "Au3+は電子を3個受け取り、Fe2+は1個につき電子を1個放出します。",
+    explanation: "Au3+は電子を3個受け取ってAuになり、Fe2+は電子を1個放出してFe3+になります。電子数を3個に揃えるためFe側を3倍します。電荷は左辺 (+3)+3(+2) = +9、右辺 0+3(+3) = +9 です。"
+  },
+  {
+    id: 9,
+    equationHtml: `<span class="eq-coef">a</span>Fe<sup>2+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Al<span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Fe<span class="eq-plus">+</span><span class="eq-coef">d</span>Al<sup>3+</sup>`,
+    completedHtml: `3Fe<sup>2+</sup> + 2Al &rarr; 3Fe + 2Al<sup>3+</sup>`,
+    correct: "(3, 2, 3, 2)",
+    choices: ["(3, 2, 3, 2)", "(2, 3, 2, 3)", "(1, 1, 1, 1)", "(2, 1, 2, 1)"],
+    hint: "Fe2+が受け取る電子数「2」とAlが放出する電子数「3」の最小公倍数で揃えます。",
+    explanation: "Fe2+は電子を2個受け取り、Alは電子を3個放出します。最小公倍数の6個で電子数を揃えるため、Fe側を3倍、Al側を2倍にします。電荷は両辺とも +6 で一致します。"
+  },
+  {
+    id: 10,
+    equationHtml: `<span class="eq-coef">a</span>Ag<sup>+</sup><span class="eq-plus">+</span><span class="eq-coef">b</span>Zn<span class="eq-arrow">&rarr;</span><span class="eq-coef">c</span>Ag<span class="eq-plus">+</span><span class="eq-coef">d</span>Zn<sup>2+</sup>`,
+    completedHtml: `2Ag<sup>+</sup> + Zn &rarr; 2Ag + Zn<sup>2+</sup>`,
+    correct: "(2, 1, 2, 1)",
+    choices: ["(2, 1, 2, 1)", "(1, 1, 1, 1)", "(1, 2, 1, 2)", "(2, 2, 2, 1)"],
+    hint: "ZnがZn2+になるとき電子を2個放出します。Ag+は1個につき電子を1個受け取ります。",
+    explanation: "Znは電子を2個放出し（Zn → Zn2+ + 2e−）、Ag+は1個につき電子を1個受け取ります。電子数を2個で揃えるためAg側を2倍にします。電荷は両辺とも +2 で一致します。"
+  }
+];
+
+const LABELS = ["A", "B", "C", "D"];
+
+let activeQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let history = [];
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result-screen");
+
+const shuffleCheckbox = document.getElementById("shuffle-questions");
+const startBtn = document.getElementById("start-btn");
+
+const questionCounter = document.getElementById("question-counter");
+const scoreLive = document.getElementById("score-live");
+const progressFill = document.getElementById("progress-fill");
+const equationBox = document.getElementById("equation-box");
+const hintBtn = document.getElementById("hint-btn");
+const hintBox = document.getElementById("hint-box");
+const choicesContainer = document.getElementById("choices-container");
+const feedbackBox = document.getElementById("feedback-box");
+const feedbackTitle = document.getElementById("feedback-title");
+const feedbackText = document.getElementById("feedback-text");
+const feedbackEquation = document.getElementById("feedback-equation");
+const nextBtn = document.getElementById("next-btn");
+
+const resultRank = document.getElementById("result-rank");
+const resultScore = document.getElementById("result-score");
+const resultTotal = document.getElementById("result-total");
+const resultMessage = document.getElementById("result-message");
+const retryWrongBtn = document.getElementById("retry-wrong-btn");
+const restartBtn = document.getElementById("restart-btn");
+const reviewList = document.getElementById("review-list");
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startQuiz(questionPool) {
+  activeQuestions = shuffleCheckbox.checked ? shuffleArray(questionPool) : [...questionPool];
+  currentIndex = 0;
+  score = 0;
+  history = [];
+
+  startScreen.classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = activeQuestions[currentIndex];
+  const total = activeQuestions.length;
+
+  questionCounter.textContent = `Q${currentIndex + 1} / ${total}`;
+  scoreLive.textContent = `正解: ${score}`;
+  progressFill.style.width = `${(currentIndex / total) * 100}%`;
+
+  equationBox.innerHTML = q.equationHtml;
+
+  hintBox.textContent = q.hint;
+  hintBox.classList.add("hidden");
+  hintBtn.textContent = "ヒントを見る";
+
+  feedbackBox.classList.add("hidden");
+  feedbackBox.classList.remove("correct", "wrong");
+  nextBtn.classList.add("hidden");
+  nextBtn.textContent = currentIndex === total - 1 ? "結果を見る" : "次の問題へ";
+
+  choicesContainer.innerHTML = "";
+  const shuffledChoices = shuffleArray(q.choices);
+
+  shuffledChoices.forEach((choiceText, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    btn.dataset.value = choiceText;
+    btn.innerHTML = `<span class="choice-label">${LABELS[idx]}</span><span>${choiceText}</span>`;
+    btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+    choicesContainer.appendChild(btn);
+  });
+}
+
+function handleAnswer(selectedValue, selectedBtn) {
+  const q = activeQuestions[currentIndex];
+  const isCorrect = selectedValue === q.correct;
+
+  if (isCorrect) {
+    score++;
+    scoreLive.textContent = `正解: ${score}`;
+  }
+
+  history.push({
+    question: q,
+    selected: selectedValue,
+    isCorrect
+  });
+
+  const buttons = choicesContainer.querySelectorAll(".choice-btn");
+  buttons.forEach((btn) => {
+    btn.disabled = true;
+    if (btn.dataset.value === q.correct) {
+      btn.classList.add("is-correct");
+    } else if (btn === selectedBtn && !isCorrect) {
+      btn.classList.add("is-wrong");
+    }
+  });
+
+  feedbackBox.classList.remove("hidden");
+  feedbackBox.classList.add(isCorrect ? "correct" : "wrong");
+  feedbackTitle.textContent = isCorrect ? "正解！" : `不正解（正解: ${q.correct}）`;
+  feedbackText.textContent = q.explanation;
+  feedbackEquation.innerHTML = `完成した式： ${q.completedHtml}`;
+
+  progressFill.style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
+  nextBtn.classList.remove("hidden");
+}
+
+function showResult() {
+  quizScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  const total = activeQuestions.length;
+  const ratio = score / total;
+
+  resultScore.textContent = score;
+  resultTotal.textContent = `/ ${total}`;
+
+  if (ratio === 1) {
+    resultRank.textContent = "パーフェクト！";
+    resultMessage.textContent = "全問正解です。原子の数と電荷のバランスを完璧に理解しています！";
+  } else if (ratio >= 0.8) {
+    resultRank.textContent = "あと少し！";
+    resultMessage.textContent = "よくできました！間違えた問題の電子のやり取りだけ確認しておきましょう。";
+  } else if (ratio >= 0.5) {
+    resultRank.textContent = "ナイスチャレンジ";
+    resultMessage.textContent = "基本はつかめています。最小公倍数で電子数を揃える意識でもう一度挑戦してみましょう。";
+  } else {
+    resultRank.textContent = "復習しよう";
+    resultMessage.textContent = "「各イオンが何個の電子をやり取りするか」に注目して解き直すと一気に解けるようになります。";
+  }
+
+  const wrongQuestions = history.filter((item) => !item.isCorrect).map((item) => item.question);
+  if (wrongQuestions.length > 0) {
+    retryWrongBtn.classList.remove("hidden");
+    retryWrongBtn.onclick = () => startQuiz(wrongQuestions);
+  } else {
+    retryWrongBtn.classList.add("hidden");
+  }
+
+  reviewList.innerHTML = "";
+  history.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.className = `review-item ${item.isCorrect ? "ok" : "ng"}`;
+    div.innerHTML = `
+      <div class="review-header">
+        <span>Q${index + 1}</span>
+        <span class="review-status ${item.isCorrect ? "ok" : "ng"}">${item.isCorrect ? "正解" : "不正解"}</span>
+      </div>
+      <div class="review-eq">${item.question.completedHtml}</div>
+      <div class="review-detail">あなたの解答: ${item.selected} ／ 正解: ${item.question.correct}</div>
+    `;
+    reviewList.appendChild(div);
+  });
+}
+
+startBtn.addEventListener("click", () => startQuiz(QUESTIONS));
+
+hintBtn.addEventListener("click", () => {
+  const isHidden = hintBox.classList.toggle("hidden");
+  hintBtn.textContent = isHidden ? "ヒントを見る" : "ヒントを隠す";
+});
+
+nextBtn.addEventListener("click", () => {
+  if (currentIndex < activeQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+restartBtn.addEventListener("click", () => {
+  resultScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+});
+  </script>
+</body>
+</html>
