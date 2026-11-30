@@ -390,6 +390,22 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
  .painted-map .journey-services-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .painted-map .journey-services .location-card{min-height:50px}
 }
+.command-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.command-bar button{min-width:0;min-height:44px;padding:6px;font-size:1rem}
+.command-bar button[aria-pressed="true"]{background:#e9c880;color:#101b2b;border-color:#ffe9a6}
+.actor-command{padding:8px;border:1px solid #8194af;border-radius:8px;margin:6px 0}
+.actor-command h3{font-size:1rem;margin:0 0 6px}
+.actor-command p{margin:6px 0}
+.command-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.command-options button,.command-target select{min-height:44px;max-width:100%;font-size:1rem}
+.command-target{display:grid;gap:4px;margin-top:8px}
+.companion-commands{margin-top:8px}
+.companion-commands summary{min-height:44px;padding:8px;cursor:pointer}
+.priest-aid{border:1px solid #d9bc79;background:#24334c;border-radius:10px;padding:10px 12px;margin:8px 0 14px}
+.priest-aid button,#finalPriest{min-height:44px;font-weight:800}
+#finalPriest{width:100%;margin:0 0 12px}
+#priestPractice{margin:10px 0}
+#drillEquipmentReward{white-space:pre-line}
 </style></head>
 <body><section id="homeScreen" class="home-panel" aria-labelledby="gameTitle">
  <header class="title-cover">
@@ -425,7 +441,9 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
 <section class="frame" aria-label="世界地図"><div class="map-top"><span>現在地：<strong id="region">街と宿の近く</strong></span><span id="travel">自由に探索できます</span></div><canvas id="canvas" width="640" height="384" tabindex="0" aria-label="歩ける世界地図。矢印キーまたはWASDで移動。下の目的地一覧からも場所を選べます。"></canvas><div class="map-footer"><span>地面や建物をタップすると歩いて移動</span><button id="world">世界全図</button></div></section>
 <div class="bottom"><section class="panel location"><p class="eyebrow">NEARBY PLACE</p><h2 id="placeTitle">街と宿</h2><p id="placeDesc"></p><div class="local-actions"><button id="talk" class="gold">人物と話す</button><button id="enter">場所を調べる</button><button id="nearEnemy" type="button" hidden></button></div></section><div><div class="controls" aria-label="移動ボタン"><button data-dir="up" aria-label="上へ移動">▲</button><button data-dir="left" aria-label="左へ移動">◀</button><button data-dir="down" aria-label="下へ移動">▼</button><button data-dir="right" aria-label="右へ移動">▶</button></div><button id="stop" style="width:100%;margin-top:8px;font-size:12px">移動を止める</button></div></div><p id="notice" role="status" aria-live="polite">方向ボタン・矢印キーで歩けます。目的地を選んで移動することもできます。</p><p class="hint">地図を歩いて学ぶ場所を選べます。移動だけでHPは減りません。学習と冒険は自動保存されます。</p></div>
 <div class="side"><section class="panel overview-panel" id="fieldOverview" hidden inert><h2>世界の見取り図</h2><canvas id="mini" width="256" height="176" aria-label="世界の見取り図"></canvas><div class="legend"><span><i>■</i> 学習場所</span><span><i>◆</i> 任意施設</span><span><i>●</i> 現在地</span><span><i style="color:#ffae95">✦</i> 敵</span></div><div class="party" id="partyPortraits"></div><p id="recruitStatus" class="recruit-status"></p></section><section class="destination-panel" aria-labelledby="mapHeading"><div class="destination-heading"><div><h2 id="mapHeading">本編の順路</h2><p id="destinationHelp" class="destination-help">地図のカードを選ぶと、その場所に向かいます。</p></div><p id="mapChapterCount"></p></div><div id="destinations"></div></section></div></div>
-<section id="openingObjective" class="opening-objective" aria-labelledby="openingHeading">
+<section id="priestAid" class="priest-aid" aria-label="魔王戦の助言" hidden>
+<button id="mapPriest" type="button" class="gold">魔王に勝てないときは · 神父に相談する</button>
+</section><section id="openingObjective" class="opening-objective" aria-labelledby="openingHeading">
  <div><strong id="openingHeading">次の行き先</strong><p id="openingStory" hidden></p><p id="openingObjectiveText"></p></div>
  <div class="opening-actions"><button id="openingTalk" type="button" class="gold" hidden>村人に話す</button><button id="openingObjectiveGo" class="gold" type="button"></button></div>
 </section><details id="careerPanel" class="growth-help"><summary>成長と習得した魔法・技能</summary><div id="careerList"></div></details><p id="equipmentNotice" class="growth-notice" role="status" hidden></p><details id="equipmentPanel" class="growth-help"><summary>装備を確認</summary><div id="equipmentList"></div></details>
@@ -440,10 +458,10 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
  <button id="prologueNext" class="gold" type="button"></button>
  <button data-home type="button">ホームに戻る</button>
 </dialog>
-<dialog id="placeDialog" aria-labelledby="dialogTitle"><p class="eyebrow" id="dialogEyebrow">訪問先</p><h2 id="dialogTitle"></h2><span id="dialogTag" class="tag"></span><div id="scene" class="location-art"><img id="locationImage" alt="" hidden><img id="speakerImage" alt="" hidden></div><div class="speaker" id="speaker"></div><p id="dialogBody" class="dialog-copy" aria-live="polite"></p><div id="facilityExtras" class="lesson-options" hidden></div><div id="battleChoices" class="battle-choices" hidden></div><div class="dialog-actions"><button id="startFoundation" class="gold" hidden>入口の基礎確認</button><button id="openShop" hidden>道具屋</button><button id="meetDilutionMage" hidden>伝説の魔法使いに希釈を教わる</button><button id="startMainCourse" class="gold" hidden>本編学習へ進む</button><button id="startPractice" hidden>追加の練習（経験値）</button><button id="startGuardian" hidden>地域の強敵に挑む</button><button id="joinAlly" class="gold" hidden>仲間と話す</button><button id="startBasicConversions" type="button" hidden>基本換算6問（個・g・L ↔ mol）</button><button id="startDrill" class="gold" hidden>安全なドリル（経験値）</button><button id="innConfirm" class="gold" hidden>料金を支払い泊まる</button><button id="innCancel" hidden>泊まらずに戻る</button><button id="receiveReward" class="gold" hidden>勝利報酬を受け取る</button><button id="enterFacility" class="gold" hidden>施設に入る</button><button id="nextLine" class="gold">次の話へ</button><button id="guideDestination" type="button" class="gold" hidden></button><button id="askPriest" type="button" class="gold" hidden>神父のお告げを聞く</button><button id="priestDestination" type="button" class="gold" hidden></button><button id="aboutPlace">場所を見渡す</button><button id="readAgain">もう一度聞く</button><button type="button" data-home>ホームに戻る</button><button id="closeDialog">地図に戻る</button></div></dialog>
-<dialog id="battleDialog" aria-labelledby="battleTitle"><p class="eyebrow">TRAINING BATTLE · モンスター討伐</p><h2 id="battleTitle">鍛錬の洞窟で戦う</h2><div class="battle-top"><div id="battleReference" class="battle-reference" hidden></div><div id="battleParty" class="battle-party-frame"></div></div><div id="battleDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><canvas id="battleEnemy" class="battle-enemy" width="480" height="100" aria-label="訓練の敵のドット絵"></canvas><div class="battle-health"><span id="enemyStatus"></span><span id="battleRewardHint">勝利報酬 12 G</span></div><section id="battleTurnResult" class="turn-result" aria-live="polite" hidden></section></section><section class="fight-question" aria-label="問題"><p id="battleLearnedNotice" class="battle-learned" role="status" hidden></p><p id="battlePrompt" class="battle-question"></p><p id="battleConditions" class="battle-conditions"></p><form id="battleForm" class="battle-answer"><input id="battleInput" aria-describedby="battleInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" aria-label="数値の解答" placeholder="数値を入力"><span id="battleUnit"></span><button id="battleSubmit" class="gold">答え合わせ</button></form><p id="battleInputNotice" class="answer-notice" role="status" hidden></p><div id="battleNumberTools"></div><div id="scientificInput" class="scientific-input">
-<button type="button" id="answerCalculatorToggle" aria-controls="sharedCalculator" aria-expanded="false">計算機</button><output id="powerPreview" class="power-preview" hidden></output></div><div id="battleCalcTools"></div><details id="sharedCalculator" class="calc"><summary>計算機を開く</summary><output id="calcDisplay" aria-live="polite">0</output><div id="calcKeys" class="calc-keys"></div><p id="calculatorHelp">「×10ⁿ」のあとに指数を入力します。<span id="calcTransferHelp">入力した桁を保つには、そのまま「解答欄へ」を押します。</span></p><p id="calcHistory" class="calc-history" aria-label="計算履歴"></p></details><div id="battleCommands"></div><button id="battleHint" style="margin-top:9px;font-size:12px">考え方のヒント</button><p id="battleHintText" hidden></p><div id="battleFeedback" class="battle-feedback" hidden><strong id="battleJudgment"></strong><p id="battleExplanation"></p><details id="battleHintsAfter" open><summary>考え方のヒント</summary><p id="battleHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="battleOutcome" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="battleNext" class="gold" hidden>次の問いへ</button><button id="battleReward" class="gold" hidden>勝利報酬を受け取る</button><button type="button" data-home>中断して保存</button><button id="battleClose">地図へ戻る</button></div><p class="preview-note">戦闘中は、回答したときだけ行動が進みます。途中の状態は自動保存されます。</p></dialog>
-<dialog id="lessonDialog" aria-labelledby="lessonTitle"><p id="lessonModeTag" class="eyebrow">LEARN · 基礎確認</p><h2 id="lessonTitle"></h2><p id="lessonProgress" class="battle-conditions"></p><div class="battle-top"><div id="lessonReference" class="battle-reference" hidden></div><div id="lessonPartyStatus" class="battle-party-frame" hidden></div></div><div id="lessonDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><div id="lessonBattleHud" hidden><canvas id="lessonEnemyCanvas" class="battle-enemy" width="480" height="80" aria-label="地域の強敵"></canvas><p id="lessonEnemyStatus"></p><p id="finalWaveStatus" class="wave-status" role="status" hidden></p><section id="lessonTurnResult" class="turn-result" aria-live="polite" hidden></section></div></section><section class="fight-question" aria-label="問題"><p id="lessonLearnedNotice" class="battle-learned" role="status" hidden></p><p id="lessonPrompt" class="battle-question"></p><p id="lessonConditions" class="battle-conditions"></p><div id="lessonDiagram" hidden></div><div id="lessonActivity"></div><form id="lessonForm" class="battle-answer"><input id="lessonInput" aria-describedby="lessonInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力" aria-label="基礎確認の数値解答"><span id="lessonUnit"></span><button id="lessonSubmit" class="gold">答え合わせ</button></form><p id="lessonInputNotice" class="answer-notice" role="status" hidden></p><details id="storyGuidance" class="study-guide" hidden><summary>考える順番</summary><p id="storyGuidanceText"></p></details><div id="lessonNumberTools"></div><div id="lessonCalcTools"></div><button id="lessonCheck" class="gold" hidden>答え合わせ</button><div id="lessonCommands" hidden></div><button id="lessonHint">考え方のヒント</button><p id="lessonHintText" class="battle-conditions" hidden></p><div id="lessonFeedback" class="battle-feedback" hidden><strong id="lessonJudgment"></strong><p id="lessonExplanation"></p><details open><summary>考え方のヒント</summary><p id="lessonHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="lessonMessage" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="lessonNext" class="gold">確認を始める</button><button type="button" data-home>中断して保存</button><button id="lessonClose">地図へ戻る</button></div><p id="lessonFooter" class="preview-note">入口の基礎確認です。全範囲の施設修了とは別です。記録は自動保存されます。</p></dialog>
+<dialog id="placeDialog" aria-labelledby="dialogTitle"><p class="eyebrow" id="dialogEyebrow">訪問先</p><h2 id="dialogTitle"></h2><span id="dialogTag" class="tag"></span><div id="scene" class="location-art"><img id="locationImage" alt="" hidden><img id="speakerImage" alt="" hidden></div><div class="speaker" id="speaker"></div><p id="dialogBody" class="dialog-copy" aria-live="polite"></p><div id="facilityExtras" class="lesson-options" hidden></div><div id="battleChoices" class="battle-choices" hidden></div><div class="dialog-actions"><button id="startFoundation" class="gold" hidden>入口の基礎確認</button><button id="openShop" hidden>道具屋</button><button id="meetDilutionMage" hidden>伝説の魔法使いに希釈を教わる</button><button id="startMainCourse" class="gold" hidden>本編学習へ進む</button><button id="startPractice" hidden>追加の練習（経験値）</button><button id="startGuardian" hidden>地域の強敵に挑む</button><button id="joinAlly" class="gold" hidden>仲間と話す</button><button id="startBasicConversions" type="button" hidden>基本換算6問（個・g・L ↔ mol）</button><button id="startDrill" class="gold" hidden>安全なドリル（経験値）</button><button id="innConfirm" class="gold" hidden>料金を支払い泊まる</button><button id="innCancel" hidden>泊まらずに戻る</button><button id="receiveReward" class="gold" hidden>勝利報酬を受け取る</button><button id="enterFacility" class="gold" hidden>施設に入る</button><button id="nextLine" class="gold">次の話へ</button><button id="guideDestination" type="button" class="gold" hidden></button><button id="askPriest" type="button" class="gold" hidden>神父のお告げを聞く</button><button id="priestDestination" type="button" class="gold" hidden></button><button id="priestGuide" type="button" hidden>戦闘コマンドを練習する</button><button id="priestChecklist" type="button" hidden>装備・魔法の入手先を見る</button><button id="aboutPlace">場所を見渡す</button><button id="readAgain">もう一度聞く</button><button type="button" data-home>ホームに戻る</button><button id="closeDialog">地図に戻る</button></div></dialog>
+<dialog id="battleDialog" aria-labelledby="battleTitle"><p class="eyebrow">TRAINING BATTLE · モンスター討伐</p><h2 id="battleTitle">鍛錬の洞窟で戦う</h2><div class="battle-top"><div id="battleReference" class="battle-reference" hidden></div><div id="battleParty" class="battle-party-frame"></div></div><div id="battleDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><canvas id="battleEnemy" class="battle-enemy" width="480" height="100" aria-label="訓練の敵のドット絵"></canvas><div class="battle-health"><span id="enemyStatus"></span><span id="battleRewardHint">勝利報酬 12 G</span></div><section id="battleTurnResult" class="turn-result" aria-live="polite" hidden></section></section><section class="fight-question" aria-label="問題"><p id="battleLearnedNotice" class="battle-learned" role="status" hidden></p><p id="drillEquipmentReward" class="battle-learned" role="status" hidden></p><div id="battleCommands"></div><p id="battlePrompt" class="battle-question"></p><p id="battleConditions" class="battle-conditions"></p><form id="battleForm" class="battle-answer"><input id="battleInput" aria-describedby="battleInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" aria-label="数値の解答" placeholder="数値を入力"><span id="battleUnit"></span><button id="battleSubmit" class="gold">答え合わせ</button></form><p id="battleInputNotice" class="answer-notice" role="status" hidden></p><div id="battleNumberTools"></div><div id="scientificInput" class="scientific-input">
+<button type="button" id="answerCalculatorToggle" aria-controls="sharedCalculator" aria-expanded="false">計算機</button><output id="powerPreview" class="power-preview" hidden></output></div><div id="battleCalcTools"></div><details id="sharedCalculator" class="calc"><summary>計算機を開く</summary><output id="calcDisplay" aria-live="polite">0</output><div id="calcKeys" class="calc-keys"></div><p id="calculatorHelp">「×10ⁿ」のあとに指数を入力します。<span id="calcTransferHelp">入力した桁を保つには、そのまま「解答欄へ」を押します。</span></p><p id="calcHistory" class="calc-history" aria-label="計算履歴"></p></details><button id="battleHint" style="margin-top:9px;font-size:12px">考え方のヒント</button><p id="battleHintText" hidden></p><div id="battleFeedback" class="battle-feedback" hidden><strong id="battleJudgment"></strong><p id="battleExplanation"></p><details id="battleHintsAfter" open><summary>考え方のヒント</summary><p id="battleHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="battleOutcome" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="battleNext" class="gold" hidden>次の問いへ</button><button id="battleReward" class="gold" hidden>勝利報酬を受け取る</button><button type="button" data-home>中断して保存</button><button id="battleClose">地図へ戻る</button></div><p class="preview-note">戦闘中は、回答したときだけ行動が進みます。途中の状態は自動保存されます。</p></dialog>
+<dialog id="lessonDialog" aria-labelledby="lessonTitle"><p id="lessonModeTag" class="eyebrow">LEARN · 基礎確認</p><h2 id="lessonTitle"></h2><p id="lessonProgress" class="battle-conditions"></p><div class="battle-top"><div id="lessonReference" class="battle-reference" hidden></div><div id="lessonPartyStatus" class="battle-party-frame" hidden></div></div><div id="lessonDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><div id="lessonBattleHud" hidden><canvas id="lessonEnemyCanvas" class="battle-enemy" width="480" height="80" aria-label="地域の強敵"></canvas><p id="lessonEnemyStatus"></p><p id="finalWaveStatus" class="wave-status" role="status" hidden></p><section id="lessonTurnResult" class="turn-result" aria-live="polite" hidden></section></div></section><section class="fight-question" aria-label="問題"><p id="lessonLearnedNotice" class="battle-learned" role="status" hidden></p><div id="lessonCommands" hidden></div><p id="lessonPrompt" class="battle-question"></p><p id="lessonConditions" class="battle-conditions"></p><div id="lessonDiagram" hidden></div><div id="lessonActivity"></div><form id="lessonForm" class="battle-answer"><input id="lessonInput" aria-describedby="lessonInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力" aria-label="基礎確認の数値解答"><span id="lessonUnit"></span><button id="lessonSubmit" class="gold">答え合わせ</button></form><p id="lessonInputNotice" class="answer-notice" role="status" hidden></p><details id="storyGuidance" class="study-guide" hidden><summary>考える順番</summary><p id="storyGuidanceText"></p></details><div id="lessonNumberTools"></div><div id="lessonCalcTools"></div><button id="lessonCheck" class="gold" hidden>答え合わせ</button><button id="lessonHint">考え方のヒント</button><p id="lessonHintText" class="battle-conditions" hidden></p><div id="lessonFeedback" class="battle-feedback" hidden><strong id="lessonJudgment"></strong><p id="lessonExplanation"></p><details open><summary>考え方のヒント</summary><p id="lessonHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="lessonMessage" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="lessonNext" class="gold">確認を始める</button><button type="button" data-home>中断して保存</button><button id="lessonClose">地図へ戻る</button></div><p id="lessonFooter" class="preview-note">入口の基礎確認です。全範囲の施設修了とは別です。記録は自動保存されます。</p></dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle"><h2 id="resetTitle">この冒険をやり直す</h2><p id="resetMessage"></p><div class="battle-controls"><button id="cancelReset">消さずに戻る</button><button id="confirmReset" class="gold">記録を消してやり直す</button></div></dialog><dialog id="underDialog" aria-labelledby="underTitle"><p class="eyebrow">UNDERGROUND</p><h2 id="underTitle">地下へ続く道</h2><p id="underStatus" class="battle-conditions"></p><div class="location-art"><img id="underPainting" alt="" hidden></div><canvas id="underCanvas" width="340" height="260" hidden inert></canvas><p id="underPrompt" class="battle-conditions"></p><button id="underAdvance" type="button" class="gold">魔王の間へ向かう</button><div class="battle-controls"><button id="challengeFinal" class="gold">魔王に挑む</button><button id="underExit">地上へ戻る</button><button data-home>ホームに戻る</button></div></dialog><dialog id="finalResultDialog" aria-labelledby="finalResultTitle">
  <section id="finalAward" aria-labelledby="finalResultTitle">
   <div class="award-content">
@@ -463,7 +481,7 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
   </div>
  </section>
  <p id="finalSubmit"></p>
- <div id="finalReviewButtons" class="lesson-options"></div><button id="finalPriest" type="button" class="gold" hidden>教会で神父に相談する</button>
+ <button id="finalPriest" type="button" class="gold" hidden>教会で神父に相談する</button><div id="finalReviewButtons" class="lesson-options"></div>
  <div class="battle-controls"><button id="finalResultClose">地図へ戻る</button><button data-home>ホームに戻る</button></div>
  <details class="growth-help"><summary>記録の管理</summary><button id="resultReset" type="button">はじめから始める</button></details>
 </dialog><dialog id="filmDialog" aria-labelledby="filmTitle"><p class="eyebrow">OPTIONAL LEARNING · 単分子膜</p><h2 id="filmTitle"></h2><p id="filmProgress" class="battle-conditions"></p><canvas id="filmCanvas" width="360" height="110" aria-label="膜を上から見た模式図"></canvas><p id="filmPrompt" class="battle-question"></p><p id="filmData" class="battle-conditions"></p><div id="filmCalcTools"></div><div id="filmOptions" class="lesson-options"></div><div class="battle-controls"><button id="filmCheck" class="gold">答え合わせ</button><button id="filmHint">考え方のヒント</button></div><p id="filmHintText" class="battle-conditions" hidden></p><div id="filmFeedback" class="battle-feedback" hidden><strong id="filmJudgment"></strong><p id="filmExplanation"></p><p id="filmHintsAfter"></p></div><details id="filmMemoDetails"><summary>ここまでの式・学習メモ</summary><div id="filmMemo"></div></details><div class="battle-controls"><button id="filmNext" class="gold">次へ</button><button id="filmClose">地図へ戻る</button><button data-home>ホームに戻る</button></div></dialog><dialog id="dilutionDialog" aria-labelledby="dilutionTitle"><img id="dilutionPortrait" class="guide-portrait" alt="" hidden><p class="eyebrow">伝説の魔法使い · HPを消費しない学習</p><h2 id="dilutionTitle">希釈の考え方を学ぶ</h2><p id="dilutionProgress"></p><div id="dilutionData" role="img" aria-label="原液1.5モル毎リットル、体積xリットルを、水で希釈。完成した溶液は0.30モル毎リットル、全体0.400リットル。"><div><strong>希釈前</strong>1.5 mol/L<br>x L</div><span>水を加える<br>→</span><div><strong>希釈後</strong>0.30 mol/L<br>全体0.400 L</div></div><p class="battle-conditions">反応・溶質の損失なし。求めるのは原液の体積x。</p><h3 id="dilutionPrompt"></h3><div id="dilutionMemoBox" hidden><small>ここまでに作った式</small><div id="dilutionMemo"></div></div><div id="dilutionOptions" class="lesson-options"></div><p id="dilutionMessage" role="status"></p><div class="dialog-actions"><button id="dilutionCheck" class="gold">答え合わせ</button><button id="dilutionHint">ヒント</button></div><p id="dilutionHintText" class="battle-conditions" hidden></p><div id="dilutionFeedback" class="battle-feedback" hidden><strong id="dilutionJudgment"></strong><p id="dilutionExplanation"></p><p id="dilutionHintsAfter" class="battle-conditions"></p></div><div id="dilutionCalc"></div><div class="dialog-actions"><button id="dilutionNext" class="gold">始める</button><button id="dilutionReplay" hidden>もう一度学ぶ</button><button id="dilutionClose">地図へ戻る</button><button data-home>ホームに戻る</button></div></dialog>
@@ -1257,6 +1275,7 @@ function setProgress(){
  if(!wasOpen&&previewState.underworldOpen){revealStart=performance.now();overview=true;viewSize();announce('地響きとともに、大地に大きな穴が開きました。地下へ続く道が現れています。');}
 }
 function renderFinalReadiness(){
+ $('priestAid').hidden=!priestAdviceAvailable();
  const panel=$('finalPreparation');
  panel.hidden=!previewState.underworldOpen;
  if(panel.hidden)return;
@@ -1280,7 +1299,7 @@ function renderEconomy(){
  $('goldValue').textContent=economy.gold;$('levelValue').textContent=economy.level;if($('previewLevel'))$('previewLevel').value=String(economy.level);
  const xp=MolGrowth.progress(economy.xp);$('xpCaption').textContent='累積経験値 '+economy.xp+' EXP';$('xpRemaining').textContent=xp.max?'上限 Lv '+MolGrowth.config.maxLevel:'次まで '+xp.needed+' EXP（ドリル'+Math.ceil(xp.needed/MolGrowth.config.drillXP)+'問正答）';$('xpFill').style.width=(100*xp.ratio)+'%';$('growthNotice').hidden=!economy.lastGrowth;$('growthNotice').textContent=economy.lastGrowth||'';$('dharmaAccess').textContent='神殿の入場条件 Lv '+MolGrowth.config.dharmaLevel+'：'+(canEnterDharma()?'到達':'未到達');renderDestinations();$('partyHud').innerHTML=economy.party.map(p=>`<div class="hero-stat"><div class="hero-name">${memberTitle(p)}${combatState.advanced.has(p.id)?' · 修練済':''}</div><div class="stat-line"><span>HP</span><span>${p.hp} / ${p.maxHP}</span></div><div class="meter"><i style="width:${100*p.hp/p.maxHP}%"></i></div><div class="stat-line"><span>MP</span><span>${p.mp} / ${p.maxMP}</span></div><div class="meter mp"><i style="width:${100*p.mp/p.maxMP}%"></i></div></div>`).join('');
 }
-function clearEconomyActions(){for(const id of ['innConfirm','innCancel','receiveReward','startDrill','startBasicConversions','guideDestination','battleChoices','startFoundation','startGuardian','joinAlly','startMainCourse','startPractice','openShop','facilityExtras','askPriest','priestDestination'])$(id).hidden=true;$('dialogBody').classList.remove('inn-copy')}
+function clearEconomyActions(){for(const id of ['innConfirm','innCancel','receiveReward','startDrill','startBasicConversions','guideDestination','battleChoices','startFoundation','startGuardian','joinAlly','startMainCourse','startPractice','openShop','facilityExtras','askPriest','priestDestination','priestGuide','priestChecklist'])$(id).hidden=true;$('dialogBody').classList.remove('inn-copy')}
 function allRecovered(){return economy.party.every(p=>p.hp===p.maxHP&&p.mp===p.maxMP)}
 function innScene(){drawScene(activePlace);showSpeakerPortrait('villager')}
 function showInnOffer(){
@@ -1451,6 +1470,8 @@ function trainingEnemy(illustration){
 }
 function renderTraining(){
  renderBattleLearned('battleLearnedNotice',training);
+ const reward=$('drillEquipmentReward'),equipment=training.phase==='drillDone'?training.equipmentReward:'';
+ reward.hidden=!equipment;reward.textContent=equipment||'';
  renderScientificControls();renderAnswerNotice('battleInputNotice',training);if(training.mode==='drill'){$('battleTurnResult').hidden=true;$('battleCommands').hidden=true;$('battleDialog').classList.remove('battle-stage','battle-result-stage');$('battleOutcome').closest('details').hidden=false;$('battleOutcome').closest('details').open=true;renderDrill();return}$('battleCommands').hidden=false;renderCombatCommands(training,$('battleCommands'),training.phase!=='answer');const q=currentTrainingQ(),phase=training.phase,locked=phase!=='answer';const illustration=illustrationForHunt(training);const enemyName=illustration?.name||huntTargets[battleRules().id]?.name||'魔物';$('battleTitle').textContent='討伐 · '+enemyName;$('battleNext').textContent='次の問いへ';$('battleEnemy').hidden=false;$('battleForm').hidden=false;$('battleConditions').hidden=false;$('battleRewardHint').textContent='勝利報酬 '+battleRules().gold+' G・'+battleRules().xp+' EXP';$('battleDefeat').hidden=phase!=='lost';$('battleDefeat').textContent=phase==='lost'?'× '+partyDefeatText():'';$('battleOutcome').classList.toggle('defeat-log',phase==='lost');$('battleParty').classList.toggle('has-fallen',economy.party.some(p=>p.hp===0));
  $('enemyStatus').textContent=enemyName+'　HP '+training.enemyHP+' / '+battleRules().hp;
  $('battleParty').textContent=economy.party.map(p=>battleName(p)+(p.hp===0?'［戦闘不能］':'')+' HP '+p.hp+'/'+p.maxHP+' MP '+p.mp+'/'+p.maxMP).join(' ／ ');
@@ -1534,7 +1555,11 @@ function renderPartyIdentity(){const checked=longStoryIds.filter(id=>adventure.m
  $('recruitStatus').textContent=pendingAlly()?COMPANION_ROLES[pendingAlly()].name+'が街で待っています。案内人と話しましょう。':economy.party.length===1?'基礎確認を1施設終えると、街で出会いがあります。':economy.party.length===2?'商人との出会い：基礎確認 '+Math.min(3,adventure.foundations.size)+'/3施設・地域の強敵 '+Math.min(1,adventure.guardians.size)+'/1勝':'3人の仲間で冒険中。';
 }
 function renderAdventureActions(p){
- if(!p)return;$('askPriest').hidden=p.id!=='church'||!priestAdviceAvailable();$('startBasicConversions').hidden=!['mol','gas','trainingBasic'].includes(p.id);$('meetDilutionMage').hidden=p.id!=='concentration';$('openShop').hidden=p.id!=='rest';$('joinAlly').onclick=showRecruitment;const basic=coreIds.includes(p.id);$('startMainCourse').hidden=!basic;$('startPractice').hidden=!basic;$('startMainCourse').textContent=adventure.learning.has(p.id)?'本編学習の記録':adventure.sessions.has('main:'+p.id)?'本編学習の続き':'本編学習へ進む';$('startFoundation').hidden=!basic;$('startFoundation').textContent=adventure.foundations.has(p.id)?'基礎確認の記録・復習':'入口の基礎確認';
+ if(!p)return;
+ $('askPriest').hidden=p.id!=='church'||!priestAdviceAvailable();
+ $('priestGuide').hidden=p.id!=='church';
+ $('priestChecklist').hidden=p.id!=='church'||!previewState.underworldOpen;
+ $('startDrill').textContent=p.id==='trial'?'5問ドリル（挑戦者の腕輪・経験値）':p.id==='trainingBasic'?'5問ドリル（商人の薬箱・経験値）':'安全なドリル（経験値）';$('startBasicConversions').hidden=!['mol','gas','trainingBasic'].includes(p.id);$('meetDilutionMage').hidden=p.id!=='concentration';$('openShop').hidden=p.id!=='rest';$('joinAlly').onclick=showRecruitment;const basic=coreIds.includes(p.id);$('startMainCourse').hidden=!basic;$('startPractice').hidden=!basic;$('startMainCourse').textContent=adventure.learning.has(p.id)?'本編学習の記録':adventure.sessions.has('main:'+p.id)?'本編学習の続き':'本編学習へ進む';$('startFoundation').hidden=!basic;$('startFoundation').textContent=adventure.foundations.has(p.id)?'基礎確認の記録・復習':'入口の基礎確認';
  $('startGuardian').hidden=!basic||!adventure.foundations.has(p.id);$('startGuardian').disabled=adventure.guardians.has(p.id);$('startGuardian').textContent=adventure.guardians.has(p.id)?'地域の強敵を突破済み':'地域の強敵に挑む（目安Lv12）';
  if(basic){
   const stage=storyStage(p.id);
@@ -1560,6 +1585,7 @@ function lessonQuestion(){
  return {...q,format:'choice',prompt:guided.prompt,conditions,answer:{optionId:'guided-0'},solution:guided.reason+' '+q.solution};
 }
 function resetTurnActions(state){
+ commandMenus.delete(state);
  state.actions=Object.fromEntries(economy.party.map(member=>[member.id,{type:'attack',targetId:null}]));
  state.command={type:'attack',actorId:null,targetId:null};
  state.actionsOpen=false;
@@ -2033,7 +2059,10 @@ function usesCareerBattle(s){return [2,3,4,5].includes(s.battleVersion)}
 function battleGear(s){return [3,4,5].includes(s?.battleVersion)?s.gearIds||[]:[]}
 function actionCost(type,actor,state){return MolGear.cost(MolCareer.cost(type,combatState.advanced.has(actor.id)),type,battleGear(state),careerRole(actor))}
 function battleParts(state){return MolGear.parts(MolCareer.parts(MolGrowth,economy.level,profile.heroJob),battleGear(state),careerRole(economy.party[0]))}
-function recordDrillProof(){if(!['trial','trainingBasic'].includes(training.origin))return;if(!combatState.drillProofs[training.origin])combatState.drillProofs[training.origin]={runId:training.id,questionIds:training.questions.map(q=>q.id)};const added=syncEquipment();training.equipmentReward=added.length?combatState.equipmentNotice:training.origin==='trial'&&!combatState.equipmentIds.includes('challengerBand')?MolGear.item('challengerBand').name+'はLv'+MolGear.item('challengerBand').requiredLevel+'で受け取れます。':'';renderEquipment()}
+function recordDrillProof(){if(!['trial','trainingBasic'].includes(training.origin))return;if(!combatState.drillProofs[training.origin])combatState.drillProofs[training.origin]={runId:training.id,questionIds:training.questions.map(q=>q.id)};const added=syncEquipment(),id=training.origin==='trial'?'challengerBand':'medicineBox',item=MolGear.item(id);
+ training.equipmentReward=added.some(reward=>reward.id===id)?combatState.equipmentNotice
+  :combatState.equipmentIds.includes(id)?item.name+'は入手済みです。地図の「装備を確認」で確認できます。'
+  :item.name+'はLv'+item.requiredLevel+'に達すると手に入ります。';renderEquipment()}
 function bossRules(state=lesson){return [3,4,5].includes(state?.battleVersion)?MolCareer.config.bossRulesets[state.bossRulesId]:null}
 function bossPhase(state=lesson){const r=bossRules(state);return r&&state.totalDamage>=r.transformDamage?2:1}
 function bossAttack(state=lesson){const r=bossRules(state);return r?(bossPhase(state)===2?r.secondAttack:r.firstAttack):10}
@@ -2056,9 +2085,108 @@ function careerTarget(action){return economy.party.find(m=>m.id===action.targetI
 function careerDefaultTarget(type){if(type==='revive')return economy.party.find(m=>m.hp===0);return economy.party.filter(m=>m.hp>0&&m.hp<m.maxHP).sort((a,b)=>a.hp/a.maxHP-b.hp/b.maxHP)[0]}
 function careerAllowed(type,actor,target,state){if(!actor||actor.hp<=0)return false;if(type==='attack')return true;if(type==='potion')return combatState.potions>0&&target?.hp>0&&target.hp<target.maxHP;if(!MolCareer.eligible(type,careerRole(actor),economy.level,combatState.heroAwakened))return false;const special=specialSpec(type);if(special&&((state.battleVersion||1)<special.sinceBattleVersion||!ownSpecialSpell(type)||state.specialUsedIds?.includes(type)))return false;if(actor.mp<actionCost(type,actor,state))return false;if(type==='steal')return !state.stealUsed&&combatState.potions<99;if(type==='heroWard')return !state.wardUsed;if(type==='revive')return target?.hp===0&&!state.reviveUsed.includes(actor.id);if(['heal','fullHeal'].includes(type))return target?.hp>0&&target.hp<target.maxHP;if(type==='partyHeal'||type==='healGana')return economy.party.some(m=>m.hp>0&&m.hp<m.maxHP);return true}
 function careerNormalize(actor,action,state){if(!careerAllowed(action.type,actor,careerTarget(action),state))action.type='attack';return action}
-function renderCombatCommands(state,holder,locked){if(!usesCareerBattle(state)){legacyCombat.renderCombatCommands(state,holder,locked);return}syncLearned();const actions=ensureNewBattle(state);if(!locked)for(const actor of economy.party)if(actor.hp>0)careerNormalize(actor,actions[actor.id],state);holder.replaceChildren();const details=document.createElement('details');details.className='party-actions';details.open=Boolean(state.actionsOpen);const summary=document.createElement('summary');summary.textContent=economy.party.every(m=>m.hp<=0||actions[m.id].type==='attack')?'全員で攻撃（行動を変更）':economy.party.filter(m=>m.hp>0).map(m=>memberTitle(m)+'：'+(actions[m.id].type==='attack'?'攻撃':actions[m.id].type==='potion'?'回復薬':skillMenuName(actions[m.id].type,m))).join(' ／ ');summary.onclick=()=>{state.actionsOpen=!details.open};details.ontoggle=()=>{if(details.isConnected&&!locked)state.actionsOpen=details.open};details.append(summary);holder.append(details);
- for(const actor of economy.party){const action=actions[actor.id],row=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select');row.className='party-action-row';row.dataset.partyActor=actor.id;label.textContent=memberTitle(actor);select.dataset.actorAction=actor.id;select.setAttribute('aria-label',memberTitle(actor)+'の行動');select.disabled=locked||actor.hp<=0;const types=['attack',...(combatState.learned[actor.id]||[]),'potion'];for(const type of types){const option=document.createElement('option');option.value=type;const s=MolCareer.skill(type);option.textContent=type==='attack'?'攻撃':type==='potion'?'回復薬（'+combatState.potions+'個）':skillMenuName(type,actor)+(s.mp?'（'+actionCost(type,actor,state)+'MP）':'（1戦1回）');if(s&&!MolCareer.eligible(type,careerRole(actor),economy.level,combatState.heroAwakened))option.textContent+='［Lv'+s.level[careerRole(actor)]+'］';const target=['heal','fullHeal','potion','revive'].includes(type)?(action.type===type?careerTarget(action):careerDefaultTarget(type)):null;option.disabled=type!=='attack'&&!careerAllowed(type,actor,target,state);if(s?.special&&(state.battleVersion||1)<s.sinceBattleVersion)option.textContent+='［次の戦闘から］';select.append(option)}select.value=action.type;select.onchange=()=>{action.type=select.value;action.targetId=['heal','fullHeal','potion','revive'].includes(action.type)?careerDefaultTarget(action.type)?.id||null:null;refreshCombatView(state)};label.append(select);row.append(label);
- if(actor.hp<=0){const fallen=document.createElement('small');fallen.textContent='戦闘不能';row.append(fallen)}else if(['heal','fullHeal','potion','revive'].includes(action.type)){const targetLabel=document.createElement('label'),targets=document.createElement('select');targetLabel.className='party-target';targetLabel.append(document.createTextNode('対象'));targets.dataset.actorTarget=actor.id;targets.setAttribute('aria-label',memberTitle(actor)+'の対象');targets.disabled=locked;for(const target of economy.party.filter(m=>action.type==='revive'?m.hp===0:m.hp>0)){const option=document.createElement('option');option.value=target.id;option.textContent=memberTitle(target)+' HP'+target.hp;targets.append(option)}targets.value=action.targetId;targets.onchange=()=>{action.targetId=targets.value;refreshCombatView(state)};targetLabel.append(targets);row.append(targetLabel)}if(action.type!=='attack'){const help=document.createElement('small');help.className='career-action-help';help.textContent=careerActionHelp(action.type);row.append(help)}details.append(row)}const note=document.createElement('p');note.className='battle-conditions';note.textContent='正答で続けて行動。'+(state.shieldTurns?' 防御あと'+state.shieldTurns+'回。':'')+(state.wardActive?' 次の反撃を防ぎます。':'');holder.append(note);renderChantPanel(state,holder,locked)}
+const commandMenus=new WeakMap();
+const commandCategories=[['attack','たたかう'],['magic','まほう'],['item','どうぐ']];
+const targetedActions=['heal','fullHeal','potion','revive'];
+function commandCategory(type){return type==='attack'?'attack':type==='potion'?'item':'magic'}
+function commandBar(onSelect,selected,magicName='まほう'){
+ const bar=document.createElement('div');
+ bar.className='command-bar';
+ for(const [id,label] of commandCategories){
+  const button=courseButton(id==='magic'?magicName:label,()=>onSelect(id),false,id===selected);
+  button.dataset.command=id;
+  bar.append(button);
+ }
+ return bar;
+}
+function battleActionLabel(type,actor,state){
+ if(type==='attack')return '通常攻撃';
+ if(type==='potion')return '回復薬（残り'+combatState.potions+'個）';
+ const skill=MolCareer.skill(type);
+ return skillMenuName(type,actor)+(skill.mp?'（'+actionCost(type,actor,state)+' MP）':'（1戦1回）');
+}
+function renderCombatCommands(state,holder,locked){
+ if(!usesCareerBattle(state)){legacyCombat.renderCombatCommands(state,holder,locked);return}
+ holder.replaceChildren();
+ syncLearned();
+ const actions=ensureNewBattle(state);
+ if(locked)return;
+ const menus=commandMenus.get(state)||{};
+ commandMenus.set(state,menus);
+ const allies=document.createElement('details'),summary=document.createElement('summary');
+ allies.className='companion-commands';allies.open=Boolean(state.actionsOpen);
+ summary.textContent='仲間の行動（'+economy.party.slice(1).map(memberTitle).join('・')+'）';
+ allies.ontoggle=()=>{if(allies.isConnected)state.actionsOpen=allies.open};
+ allies.append(summary);
+ for(const actor of economy.party){
+  careerNormalize(actor,actions[actor.id],state);
+  const row=document.createElement('section'),name=document.createElement('h3'),action=actions[actor.id];
+  row.className='actor-command';row.dataset.partyActor=actor.id;
+  name.textContent=memberTitle(actor)+(actor.id==='hero'?'のコマンド':'');
+  row.append(name);
+  (actor.id==='hero'?holder:allies).append(row);
+  const selection=document.createElement('p');
+  selection.textContent=actor.hp?'次の行動　'+battleActionLabel(action.type,actor,state):'戦闘不能';
+  if(!actor.hp){row.append(selection);continue}
+  const menu=menus[actor.id]||commandCategory(action.type);
+  const select=(type,category,focus)=>{
+   action.type=type;
+   action.targetId=targetedActions.includes(type)?careerDefaultTarget(type)?.id||null:null;
+   menus[actor.id]=category;
+   refreshCombatView(state);
+   holder.querySelector('[data-party-actor="'+actor.id+'"] '+focus)?.focus({preventScroll:true});
+  };
+  const magicName=['thief','merchant'].includes(careerRole(actor))?'まほう・特技':'まほう';
+  row.append(commandBar(category=>{
+   if(category==='attack'){select('attack',category,'[data-command="attack"]');return}
+   menus[actor.id]=category;
+   refreshCombatView(state);
+   holder.querySelector('[data-party-actor="'+actor.id+'"] [data-command="'+category+'"]')?.focus({preventScroll:true});
+  },menu,magicName),selection);
+  if(menu==='attack')continue;
+  const options=document.createElement('div');
+  options.className='command-options';
+  const types=menu==='item'?['potion']:(combatState.learned[actor.id]||[]);
+  for(const type of types){
+   const target=targetedActions.includes(type)?careerDefaultTarget(type):null;
+   const allowed=careerAllowed(type,actor,target,state);
+   const selector='[data-use-action="'+type+'"]';
+   const skill=MolCareer.skill(type),job=careerRole(actor);
+   let caption=battleActionLabel(type,actor,state);
+   if(skill?.special&&state.battleVersion<skill.sinceBattleVersion)caption+='［次の戦闘から］';
+   else if(skill&&economy.level<skill.level[job])caption+='［Lv'+skill.level[job]+'］';
+   const button=courseButton(caption,()=>select(type,menu,selector),!allowed,action.type===type);
+   button.dataset.useAction=type;options.append(button);
+  }
+  if(!types.some(type=>careerAllowed(type,actor,targetedActions.includes(type)?careerDefaultTarget(type):null,state))){
+   const hint=document.createElement('small');
+   hint.textContent=!types.length?'まだ使える魔法・特技を覚えていません。':menu==='item'
+    ?(combatState.potions?'HPが減った仲間がいると使えます。':'回復薬は街の道具屋で買えます。')
+    :'残りMP、対象のHP、使用回数を確認してください。';
+   options.append(hint);
+  }
+  row.append(options);
+  if(commandCategory(action.type)!==menu)continue;
+  if(targetedActions.includes(action.type)){
+   const label=document.createElement('label'),targets=document.createElement('select');
+   label.className='command-target';label.textContent='誰に使う？';
+   targets.dataset.actorTarget=actor.id;
+   for(const target of economy.party.filter(m=>action.type==='revive'?m.hp===0:m.hp>0&&m.hp<m.maxHP)){
+    targets.add(new Option(memberTitle(target)+'　HP '+target.hp+'/'+target.maxHP,target.id));
+   }
+   targets.value=action.targetId;
+   targets.onchange=()=>{action.targetId=targets.value};
+   label.append(targets);row.append(label);
+  }
+  if(action.type!=='attack'){
+   const help=document.createElement('small');help.className='career-action-help';help.textContent=careerActionHelp(action.type);row.append(help);
+  }
+ }
+ if(economy.party.length>1)holder.append(allies);
+ const note=document.createElement('p');note.className='battle-conditions';
+ note.textContent='答える前に選択。正解すると行動します。'+(state.shieldTurns?' 防御あと'+state.shieldTurns+'回。':'')+(state.wardActive?' 次の反撃を防ぎます。':'');
+ holder.append(note);renderChantPanel(state,holder,locked);
+}
 function refreshCombatView(state){if(state===lesson)renderLesson();else renderTraining()}
 function calculatePartyAction(state,ok,damageLimit=Infinity){if(!usesCareerBattle(state))return legacyCombat.resolvePartyAction(state,ok);const actions=ensureNewBattle(state);if(ok&&needsChant(state))return {damage:0,messages:['詠唱を準備してください。']};state.turnCounter++;if(!ok)return {damage:0,messages:['攻撃は成功しませんでした。MP・道具は使っていません。']};const messages=[],aliveAtStart=new Set(economy.party.filter(m=>m.hp>0).map(m=>m.id)),parts=battleParts(state);let damage=0;
  for(const actor of economy.party){if(!aliveAtStart.has(actor.id)||actor.hp<=0)continue;const action=careerNormalize(actor,actions[actor.id],state),type=action.type,target=careerTarget(action),skill=MolCareer.skill(type);if(type==='attack'||skill?.multiplier){const rawHit=type==='attack'?parts[actor.id]:Math.floor(parts[actor.id]*skill.multiplier),hit=Math.min(MolGear.hit(rawHit,type,battleGear(state),careerRole(actor)),damageLimit-damage);if(type!=='attack')actor.mp-=actionCost(type,actor,state);damage+=hit;if(skill?.special){state.specialUsedIds.push(type);state.chantReadyIds=state.chantReadyIds.filter(id=>id!==type);flashSpecialSpell(state)}messages.push(battleName(actor)+'の'+(type==='attack'?'攻撃':(skill.roleLabels?.[careerRole(actor)]||skill.label))+'！ '+(hit?hit+' ダメージ。':'敵は攻撃を受け止めた。'));continue}
@@ -2167,7 +2295,7 @@ function finalResult(){const first=new Map();for(const r of lesson.records||[])i
 function finishFinalResult(){if(!['finalWon','finalFailed'].includes(lesson.phase))return;const result=finalResult();
  if(lesson.phase==='finalFailed')recordBossDefeat();
  if(result.passed){combatState.finalCertificate=result;combatState.bossAdvice=null}
- combatState.lastFinalResult=result;lesson.phase='done';$('lessonDialog').close();showFinalResult(false)}
+ combatState.lastFinalResult=result;lesson.phase='done';renderFinalReadiness();$('lessonDialog').close();showFinalResult(false)}
 function showFinalResult(certificate=false){
  const result=certificate?combatState.finalCertificate:combatState.lastFinalResult;
  if(!result)return;
@@ -2201,7 +2329,7 @@ function showFinalResult(certificate=false){
  $('finalFailureReason').hidden=passed;
  $('finalFailureReason').textContent=passed?'':diagnostic?'確認用操作を使った記録です。合格証は発行されません。'
   :(correct<11?'合格に必要な初回正答まで、あと'+(11-correct)+'問。':'初回正答の条件は達成。')
-   +(result.damage<(result.bossHP||500)?' 攻撃が不足しています。育成と行動の配分を見直そう。':'');
+   +(result.damage<(result.bossHP||500)?' 魔王に与えたダメージ '+result.damage+' / '+(result.bossHP||500)+'。あと'+((result.bossHP||500)-result.damage)+'で撃破できました。':'');
  const box=$('finalReviewButtons');
  box.replaceChildren();
  if(!diagnostic){
@@ -2240,31 +2368,37 @@ function recordBossDefeat(poisonLoss=false){
   offenseUsed:Boolean(lesson.bossOffenseUsed),merchantFell:economy.party.find(m=>m.id==='ally2')?.hp===0,
   poisonLoss:reason==='wipe'&&poisonLoss};
 }
-function priestAdviceAvailable(){return !profile.debugUsed&&(combatState.bossAdvice?.count??0)>=2}
+function priestAdviceAvailable(){
+ const result=combatState.lastFinalResult;
+ return !profile.debugUsed&&(Boolean(combatState.bossAdvice?.count)||Boolean(result&&!result.passed&&!result.diagnostic));
+}
 function priestAdvice(){
- const d=combatState.bossAdvice,job=currentGrowthJob(),gear=currentGearIds();
- if(d.reason==='score'&&d.facility){
+ const d=combatState.bossAdvice||{reason:combatState.lastFinalResult?.correct<11?'score':'damage'},job=currentGrowthJob(),gear=currentGearIds();
+ if(d.reason==='score'){
   const place=places.find(p=>p.id===d.facility);
+  if(!place)return ['魔王には初回正解が11問必要じゃ。最終戦の結果にある「誤答を復習」から、間違えた問題を解き直そう。',null];
   const topic=d.facility==='concentration'?'濃度の計算や希釈の手順を見直そう。':'解説を読み、同じ分野の問題を解き直そう。';
   return ['魔王には初回正解が11問必要じゃ。まずは「'+place.name+'」を復習してみよう。'+topic,place.id];
  }
  if(economy.party.length<3)return ['街の案内人に会い、仲間を迎えよう。僧侶は回復、商人は道具で力を貸してくれるぞ。','rest'];
  if(job==='jester')return ['遊び人にはまだ伸びしろがある。ダーマ神殿で6分野を修練し、賢者への転職を目指そう。','dharma'];
  if(d.reason==='wipe'&&d.poisonLoss&&job==='hero'&&combatState.heroAwakened)return [
-  '「次の反撃は灼熱の波動」と出たら、「全員で攻撃（行動を変更）」から勇者のブレイブガードを選ぼう。その問題に正解すれば、仲間全員を毒から守れるぞ。',null];
- if(!gear.includes('challengerBand'))return ['火力を伸ばすなら、試練の間の5問ドリルじゃ。Lv30以上なら、主人公の攻撃が上がる挑戦者の腕輪を手に入れられる。','trial'];
+  '「次の反撃は灼熱の波動」と出たら、勇者の「まほう」からブレイブガードを選ぼう。その問題に正解すれば、仲間全員を毒から守れるぞ。',null];
+ if(!gear.includes('challengerBand'))return ['試練の間で「5問ドリル（挑戦者の腕輪・経験値）」を選ぶのじゃ。モンスター討伐の報酬とは別じゃよ。5問を正解し、最後に「ドリルの結果を見る」を押すと、Lv30以上なら腕輪を自動で装備する。地図の「装備を確認」でも見られるぞ。','trial'];
  if(economy.level<40)return ['熟練の洞窟のモンスター討伐で経験を積み、Lv40を目指そう。宿でHPとMPを整えてから魔王に挑むのじゃ。','trainingMixed'];
  if((d.merchantFell||d.reason==='wipe')&&!gear.includes('medicineBox'))return [
   '鍛錬の洞窟の5問ドリルで商人の薬箱を手に入れよう。商人が回復薬を使うと、1人のHPを60回復できるぞ。','trainingBasic'];
  const equipment={hero:'oathShield',warrior:'heavySword',mage:'flameStaff',thief:'shadowCloak',sage:'wisdomStaff'}[job];
  if(equipment&&!gear.includes(equipment))return ['ダーマ神殿で6分野の修練を終え、職業の力を引き出そう。「'+MolGear.item(equipment).name+'」が手に入るぞ。','dharma'];
+ if(job==='hero'&&!ownSpecialSpell('grandRay'))return [
+  '覚醒した勇者は、Lv35以上でダーマ神殿の「グランレイを教わる」を選べるぞ。宿でMPを回復し、魔王戦では勇者の「まほう」から選ぼう。','dharma'];
  if(d.reason==='wipe'||d.merchantFell&&(d.offenseUsed||job==='warrior'))return [
-  '街の道具屋で回復薬を用意しよう。戦闘中は「全員で攻撃（行動を変更）」から商人の「回復薬」を選び、HPが減った仲間を指定するのじゃ。正解すると使えるぞ。','rest'];
+  '街の道具屋で回復薬を用意しよう。戦闘中は「仲間の行動」を開き、商人の「どうぐ」から「回復薬」を選び、HPが減った仲間を指定するのじゃ。正解すると使えるぞ。','rest'];
  const types={hero:'largeAttack',mage:'largeAttack',sage:'largeAttack',thief:'preciseAttack'};
  if(d.offenseUsed&&types[job])return [
   '使えるMPを残したまま戦いを終えておらぬか。宿でMPを満たし、正解できそうな問題で早めに'+skillMenuName(types[job])+'を選んでみよう。','rest'];
  if(types[job])return [
-  '火力を上げるなら'+skillMenuName(types[job])+'じゃ。答える前に「全員で攻撃（行動を変更）」を開いて主人公の行動に選ぼう。正解すると発動するぞ。',null];
+  '火力を上げるなら'+skillMenuName(types[job])+'じゃ。答える前に主人公の「まほう」または「まほう・特技」から選ぼう。正解すると発動するぞ。',null];
  return ['戦士の通常攻撃を生かそう。回復が必要なときは商人に回復薬を任せ、戦士は攻撃を続けるのじゃ。','rest'];
 }
 function showPriestAdvice(){
@@ -2273,20 +2407,95 @@ function showPriestAdvice(){
  showSpeakerPortrait('priest');$('dialogEyebrow').textContent='神父のお告げ';$('speaker').textContent='神父';
  const [message,id]=priestAdvice();
  $('dialogBody').textContent=message;
+ $('priestGuide').hidden=false;$('priestChecklist').hidden=false;
  for(const control of ['nextLine','readAgain','enterFacility'])$(control).hidden=true;
  $('aboutPlace').hidden=false;$('aboutPlace').textContent='教会の入口へ';$('aboutPlace').onclick=()=>{prepareDialog(activePlace);placeDescription()};
  const target=places.find(place=>place.id===id);
  const link=$('priestDestination');link.hidden=!target||!placeUnlocked(id);
- if(!link.hidden){link.textContent=target.name+'へ向かう';link.onclick=()=>{$('placeDialog').close();navigateMap(target)}}
+ if(!link.hidden){
+  const drill=['trial','trainingBasic'].includes(id);
+  link.textContent=drill?target.name+'の5問ドリルへ':target.name+'へ向かう';
+  link.onclick=()=>{
+   $('placeDialog').close();navigateMap(target);
+   if(drill&&activePlace?.id===id)startDrill();
+  };
+ }
 }
 $('askPriest').onclick=showPriestAdvice;
-$('finalPriest').onclick=()=>{
+$('mapPriest').onclick=openPriestAdvice;
+$('finalPriest').onclick=openPriestAdvice;
+function openPriestAdvice(){
  if(!priestAdviceAvailable())return;
  $('finalResultDialog').close();
  if(homeOpen){resumeView={type:'map'};continueGame()}
  navigateMap(places.find(place=>place.id==='church'));
  showPriestAdvice();
-};
+}
+function preparePriestLesson(mode,title){
+ clearEconomyActions();dialogMode=mode;$('placeDialog').dataset.conversation='true';
+ showSpeakerPortrait('priest');$('dialogEyebrow').textContent=title;$('speaker').textContent='神父';
+ for(const id of ['nextLine','readAgain','enterFacility'])$(id).hidden=true;
+ const back=$('aboutPlace');
+ back.hidden=false;back.textContent=priestAdviceAvailable()?'お告げに戻る':'教会の入口へ';
+ back.onclick=()=>{if(priestAdviceAvailable())showPriestAdvice();else{prepareDialog(activePlace);placeDescription()}};
+ const box=$('facilityExtras');box.hidden=false;box.replaceChildren();
+ return box;
+}
+function showPriestChecklist(){
+ const box=preparePriestLesson('priestChecklist','装備・魔法の入手先');
+ $('dialogBody').textContent='装備は手に入れると自動で使える。地図の「装備を確認」で確かめるのじゃ。';
+ const job=currentGrowthJob();
+ const classPrep={
+  hero:'神殿で6分野を確認 → Lv25以上で覚醒 → Lv35以上で「グランレイを教わる」。レイガも覚醒後のLv35から使える。',
+  warrior:'神殿で6分野を確認し、戦士の修練を記録すると「重戦の剣」が手に入る。',
+  thief:'Lv12で「隙を突く攻撃」を習得。「まほう・特技」から選ぶ。神殿で修練を記録すると「影渡りのマント」が手に入る。',
+  mage:'Lv35で「ファイアガ」を習得。神殿で6分野を確認し、修練を記録して「炎術の杖」を手に入れる。',
+  jester:'Lv25以上で、神殿の6分野の修練を済ませると賢者に転職できる。',
+  sage:'神殿で賢者の装備を確認。Lv38以上で「白棺」を教わり、戦闘中に選んでから「詠唱する」を押す。'
+ }[job];
+ for(const [label,id,description] of [
+  ['挑戦者の腕輪','trial','5問ドリルを終え、Lv30以上で入手。最後に「ドリルの結果を見る」を押す。'],
+  ['商人の薬箱','trainingBasic','5問ドリルを終えると入手。商人が使う回復薬の効果がHP60になる。'],
+  ['職業の装備・魔法','dharma',classPrep],
+  ['回復薬と宿','rest','道具屋で回復薬を買う。宿ではHPとMPを全回復できる。']
+ ]){
+  const block=document.createElement('div'),heading=document.createElement('strong'),detail=document.createElement('p');
+  heading.textContent=label;detail.textContent=description;block.append(heading,detail,courseButton(places.find(p=>p.id===id).name+'へ',()=>{
+   $('placeDialog').close();navigateMap(places.find(p=>p.id===id));
+  },!placeUnlocked(id)));box.append(block);
+ }
+ $('priestGuide').hidden=false;
+}
+function showPriestGuide(step=0,choice='attack',picked=false){
+ const box=preparePriestLesson('priestGuide','神父の戦闘チュートリアル');
+ $('dialogBody').textContent=[
+  '練習ではHP・MPや道具は減らぬ。まず「まほう」を押すのじゃ。',
+  '魔法の名前を選んでから、問題に答える。ここでは練習用の攻撃魔法を選んでみよう。',
+  '正解したので魔法が発動したぞ。次の問題では通常攻撃に戻る。今度は「どうぐ」を押してみよう。',
+  '「回復薬」を選び、誰に使うか決めるのじゃ。本番では「仲間の行動」を開けば、商人にも使わせられる。',
+  '回復薬でHPが回復したぞ。「たたかう」は通常攻撃。「まほう」「どうぐ」はボタンを開いてから、使うものを選ぶ。すべて、答えを出す前に決めるのじゃ。'
+ ][step];
+ if(step===4){
+  box.append(courseButton('もう一度練習する',()=>showPriestGuide()));
+  $('priestChecklist').hidden=false;
+  return;
+ }
+ box.append(commandBar(category=>{
+  if(step<=1&&category==='magic')showPriestGuide(1,'magic');
+  else if(step>=2&&category==='item')showPriestGuide(3,'item');
+  else showPriestGuide(step,category);
+ },choice));
+ if(step===1&&choice==='magic'){
+  box.append(courseButton('練習用の攻撃魔法',()=>showPriestGuide(1,'magic',true),false,picked));
+  if(picked)box.append(courseButton('正解して魔法を使う（練習）',()=>showPriestGuide(2)));
+ }
+ if(step===3&&choice==='item'){
+  box.append(courseButton('回復薬',()=>showPriestGuide(3,'item',true),false,picked));
+  if(picked)box.append(courseButton('主人公に使う（正解の練習）',()=>showPriestGuide(4)));
+ }
+}
+$('priestGuide').onclick=()=>showPriestGuide();
+$('priestChecklist').onclick=showPriestChecklist;
 function resetFinalState(){combatState.specialSpellAwards={};combatState.equipmentIds=[];combatState.drillProofs={};combatState.equipmentNotice='';combatState.heroAwakened=false;combatState.sage=false;combatState.learned={hero:[],ally1:[],ally2:[]};combatState.templeProof=[];combatState.templeLesson=null;combatState.film=null;combatState.dilution=null;combatState.density=null;combatState.finalAttempt=null;combatState.finalCertificate=null;combatState.lastFinalResult=null;combatState.bossAdvice=null;combatState.underground={x:3,y:10,trail:[{x:3,y:11},{x:2,y:11}]};underQueue=[]}
 
 const FILM_STEPS=[
@@ -2453,7 +2662,7 @@ function renderHome(){
  c.imageSmoothingEnabled=false;
  c.drawImage(board,70,315,410,164,0,0,800,320);
 }
-function restorePlace(view){activeNpc=view.npc?npcs.find(n=>n.id===view.npc):null;prepareDialog(places.find(p=>p.id===view.place));if(view.mode==='priestAdvice'&&priestAdviceAvailable()){showPriestAdvice();return}if(view.mode==='shopOffer'){showShop();return}if(view.mode==='dharma'){showDharma();return}if(view.mode==='innOffer'){showInnOffer();return}if(view.mode==='battleOffer'){showBattleOffer();return}if(view.mode==='recruit'&&view.joinReady&&pendingAlly()){showRecruitment();return}if(view.mode==='talk'&&activeNpc){conversation=view.conversation.length?view.conversation:dialogueLines(activePlace,activeNpc);lineIndex=Math.min(view.lineIndex||0,conversation.length-1);showLine();return}if(view.mode==='place'){placeDescription();return}if(view.mode==='victory'&&economy.pendingVictory&&!economy.claimedVictories.has(economy.pendingVictory.id)){showVictoryPreview();return}clearEconomyActions();dialogMode=view.mode;$('dialogTitle').textContent=view.title||activePlace.name;$('dialogTag').textContent=view.tag||'';$('speaker').textContent=view.speaker||'';$('dialogBody').textContent=view.body||'';$('enterFacility').hidden=true;$('nextLine').hidden=true;$('readAgain').hidden=true;$('aboutPlace').hidden=false;$('aboutPlace').textContent='入口へ戻る';dialogMode='restoredResult'}
+function restorePlace(view){activeNpc=view.npc?npcs.find(n=>n.id===view.npc):null;prepareDialog(places.find(p=>p.id===view.place));if(view.mode==='priestAdvice'&&priestAdviceAvailable()){showPriestAdvice();return}if(view.mode==='priestGuide'){showPriestGuide();return}if(view.mode==='priestChecklist'){showPriestChecklist();return}if(view.mode==='shopOffer'){showShop();return}if(view.mode==='dharma'){showDharma();return}if(view.mode==='innOffer'){showInnOffer();return}if(view.mode==='battleOffer'){showBattleOffer();return}if(view.mode==='recruit'&&view.joinReady&&pendingAlly()){showRecruitment();return}if(view.mode==='talk'&&activeNpc){conversation=view.conversation.length?view.conversation:dialogueLines(activePlace,activeNpc);lineIndex=Math.min(view.lineIndex||0,conversation.length-1);showLine();return}if(view.mode==='place'){placeDescription();return}if(view.mode==='victory'&&economy.pendingVictory&&!economy.claimedVictories.has(economy.pendingVictory.id)){showVictoryPreview();return}clearEconomyActions();dialogMode=view.mode;$('dialogTitle').textContent=view.title||activePlace.name;$('dialogTag').textContent=view.tag||'';$('speaker').textContent=view.speaker||'';$('dialogBody').textContent=view.body||'';$('enterFacility').hidden=true;$('nextLine').hidden=true;$('readAgain').hidden=true;$('aboutPlace').hidden=false;$('aboutPlace').textContent='入口へ戻る';dialogMode='restoredResult'}
 const prologuePages=[
  {title:'六つの施設',text:'この世界には、物質の量や変化を学ぶ六つの施設がある。\n旅人はそこで知識を磨き、困っている人を助けてきた。'},
  {title:'奪われた道具',text:'ある日、魔物が施設への道をふさぎ、粒子を数える道具を奪った。\n道具を取り戻し、六つの施設への道を開く。あなたの旅は、最初の街から始まる。'},
