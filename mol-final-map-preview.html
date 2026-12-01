@@ -158,6 +158,8 @@ dialog.battle-stage{background:#141e2b;border-color:#617083;color:#f6f5ef}
 .certificate .award-kicker{color:var(--award-dark)}
 #finalResultTitle{margin:0;font-size:clamp(23px,5.9vw,37px);line-height:1.2}
 .certificate #finalResultTitle{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;color:#263451;letter-spacing:.09em}
+#finalTitleAttendance{width:max-content;max-width:100%;margin:3px auto 2px;padding:1px 9px 3px;border-bottom:1px solid var(--award-metal);color:var(--award-dark);font-size:13px;font-weight:750;line-height:1.35}
+#finalTitleAttendance span{margin-left:.45em;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.12em}
 #finalResultRank{margin:7px 0;font-size:14px;font-weight:850}
 .certificate #finalResultRank{display:inline-block;background:var(--award-glow);border:1px solid var(--award-line);border-radius:999px;padding:3px 12px;color:var(--award-dark)}
 #finalTribute{margin:1px 0 8px;font-size:13px;line-height:1.55}
@@ -467,6 +469,7 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
   <div class="award-content">
    <p class="award-kicker" id="finalAwardKicker">化学基礎 · モル最終演習</p>
    <h2 id="finalResultTitle"></h2>
+   <p id="finalTitleAttendance" hidden>出席番号<span id="finalTitleAttendanceNumber"></span></p>
    <p id="finalResultRank"></p>
    <p id="finalTribute" hidden>六つの施設を踏破し、魔王を倒しました。<br>化学の知識で旅をやり遂げたことを称えます。</p>
    <dl class="award-facts">
@@ -2379,6 +2382,8 @@ function showFinalResult(certificate=false){
   :passed?(correct===total?'金章 · 全問正解':'銀章 · 合格')
   :correct>=11?'育成・準備をして再挑戦':'復習して再挑戦';
  $('finalTribute').hidden=!passed;
+ $('finalTitleAttendance').hidden=!passed||diagnostic;
+ $('finalTitleAttendanceNumber').textContent=passed&&!diagnostic?result.attendance:'';
  $('finalAttendance').textContent=result.attendance;
  $('finalScore').textContent=correct+' / '+total+'問';
  $('finalAccuracy').textContent=(correct/total*100).toFixed(1)+'％';
