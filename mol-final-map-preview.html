@@ -421,6 +421,24 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
 #finalPriest{width:100%;margin:0 0 12px}
 #priestPractice{margin:10px 0}
 #drillEquipmentReward{white-space:pre-line}
+.battle-stage .battle-reference{width:fit-content;max-width:100%;margin-left:auto;text-align:right}
+.battle-stage .battle-reference div{justify-content:flex-end}
+.battle-readout{display:flex;flex-wrap:wrap;gap:8px;align-items:start}
+.battle-stage .battle-readout .turn-result{margin:0;flex:1 1 295px;min-width:0}
+.battle-stage .turn-spotlight{list-style:none;margin:0;padding:0;font-size:clamp(18px,2.15vw,25px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.turn-spotlight li+li{margin-top:3px}
+.turn-spotlight .event-enemy,.turn-spotlight .event-fallen{color:#ffbec6}
+.turn-spotlight .event-support{color:#b9f0d1}
+.turn-spotlight .event-guide{color:#ffe0a5}
+.battle-stage .turn-history{margin:5px 0}
+.battle-stage .turn-history ul{max-height:120px;overflow:auto}
+.battle-stage .turn-history summary{cursor:pointer}
+.battle-stage .turn-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.battle-stage .turn-controls .battle-explanation-link{margin:0}
+@media(max-width:720px){
+ .battle-stage .battle-readout .turn-result{flex-basis:100%}
+ .battle-stage .turn-spotlight{font-size:18px}
+}
 </style></head>
 <body><section id="homeScreen" class="home-panel" aria-labelledby="gameTitle">
  <header class="title-cover">
@@ -474,9 +492,9 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
  <button data-home type="button">ホームに戻る</button>
 </dialog>
 <dialog id="placeDialog" aria-labelledby="dialogTitle"><p class="eyebrow" id="dialogEyebrow">訪問先</p><h2 id="dialogTitle"></h2><span id="dialogTag" class="tag"></span><div id="scene" class="location-art"><img id="locationImage" alt="" hidden><img id="speakerImage" alt="" hidden></div><div class="speaker" id="speaker"></div><p id="dialogBody" class="dialog-copy" aria-live="polite"></p><div id="facilityExtras" class="lesson-options" hidden></div><div id="battleChoices" class="battle-choices" hidden></div><div class="dialog-actions"><button id="startFoundation" class="gold" hidden>入口の基礎確認</button><button id="openShop" hidden>道具屋</button><button id="meetDilutionMage" hidden>伝説の魔法使いに希釈を教わる</button><button id="startMainCourse" class="gold" hidden>本編学習へ進む</button><button id="startPractice" hidden>追加の練習（経験値）</button><button id="startGuardian" hidden>地域の強敵に挑む</button><button id="joinAlly" class="gold" hidden>仲間と話す</button><button id="startBasicConversions" type="button" hidden>基本換算6問（個・g・L ↔ mol）</button><button id="startDrill" class="gold" hidden>安全なドリル（経験値）</button><button id="innConfirm" class="gold" hidden>料金を支払い泊まる</button><button id="innCancel" hidden>泊まらずに戻る</button><button id="receiveReward" class="gold" hidden>勝利報酬を受け取る</button><button id="enterFacility" class="gold" hidden>施設に入る</button><button id="nextLine" class="gold">次の話へ</button><button id="guideDestination" type="button" class="gold" hidden></button><button id="askPriest" type="button" class="gold" hidden>神父のお告げを聞く</button><button id="priestDestination" type="button" class="gold" hidden></button><button id="priestGuide" type="button" hidden>戦闘コマンドを練習する</button><button id="priestChecklist" type="button" hidden>装備・魔法の入手先を見る</button><button id="aboutPlace">場所を見渡す</button><button id="readAgain">もう一度聞く</button><button type="button" data-home>ホームに戻る</button><button id="closeDialog">地図に戻る</button></div></dialog>
-<dialog id="battleDialog" aria-labelledby="battleTitle"><p class="eyebrow">TRAINING BATTLE · モンスター討伐</p><h2 id="battleTitle">鍛錬の洞窟で戦う</h2><div class="battle-top"><div id="battleReference" class="battle-reference" hidden></div><div id="battleParty" class="battle-party-frame"></div></div><div id="battleDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><div class="battle-health"><span id="enemyStatus"></span><span id="battleRewardHint">勝利報酬 12 G</span></div><canvas id="battleEnemy" class="battle-enemy" width="480" height="100" aria-label="訓練の敵のドット絵"></canvas><section id="battleTurnResult" class="turn-result" aria-live="polite" hidden></section></section><section class="fight-question" aria-label="問題"><p id="battleLearnedNotice" class="battle-learned" role="status" hidden></p><p id="drillEquipmentReward" class="battle-learned" role="status" hidden></p><div id="battleCommands"></div><p id="battlePrompt" class="battle-question"></p><p id="battleConditions" class="battle-conditions"></p><form id="battleForm" class="battle-answer"><input id="battleInput" aria-describedby="battleInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" aria-label="数値の解答" placeholder="数値を入力"><span id="battleUnit"></span><button id="battleSubmit" class="gold">答え合わせ</button></form><p id="battleInputNotice" class="answer-notice" role="status" hidden></p><div id="battleNumberTools"></div><div id="scientificInput" class="scientific-input">
+<dialog id="battleDialog" aria-labelledby="battleTitle"><p class="eyebrow">TRAINING BATTLE · モンスター討伐</p><h2 id="battleTitle">鍛錬の洞窟で戦う</h2><div class="battle-top"><div id="battleReference" class="battle-reference" hidden></div><div class="battle-readout"><div id="battleParty" class="battle-party-frame"></div><section id="battleTurnResult" class="turn-result" aria-live="polite" hidden></section></div></div><div id="battleDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><div class="battle-health"><span id="enemyStatus"></span><span id="battleRewardHint">勝利報酬 12 G</span></div><canvas id="battleEnemy" class="battle-enemy" width="480" height="100" aria-label="訓練の敵のドット絵"></canvas></section><section class="fight-question" aria-label="問題"><p id="battleLearnedNotice" class="battle-learned" role="status" hidden></p><p id="drillEquipmentReward" class="battle-learned" role="status" hidden></p><div id="battleCommands"></div><p id="battlePrompt" class="battle-question"></p><p id="battleConditions" class="battle-conditions"></p><form id="battleForm" class="battle-answer"><input id="battleInput" aria-describedby="battleInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" aria-label="数値の解答" placeholder="数値を入力"><span id="battleUnit"></span><button id="battleSubmit" class="gold">答え合わせ</button></form><p id="battleInputNotice" class="answer-notice" role="status" hidden></p><div id="battleNumberTools"></div><div id="scientificInput" class="scientific-input">
 <button type="button" id="answerCalculatorToggle" aria-controls="sharedCalculator" aria-expanded="false">計算機</button><output id="powerPreview" class="power-preview" hidden></output></div><div id="battleCalcTools"></div><details id="sharedCalculator" class="calc"><summary>計算機を開く</summary><output id="calcDisplay" aria-live="polite">0</output><div id="calcKeys" class="calc-keys"></div><p id="calculatorHelp">「×10ⁿ」のあとに指数を入力します。<span id="calcTransferHelp">入力した桁を保つには、そのまま「解答欄へ」を押します。</span></p><p id="calcHistory" class="calc-history" aria-label="計算履歴"></p></details><button id="battleHint" style="margin-top:9px;font-size:12px">考え方のヒント</button><p id="battleHintText" hidden></p><div id="battleFeedback" class="battle-feedback" hidden><strong id="battleJudgment"></strong><p id="battleExplanation"></p><details id="battleHintsAfter" open><summary>考え方のヒント</summary><p id="battleHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="battleOutcome" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="battleNext" class="gold" hidden>次の問いへ</button><button id="battleReward" class="gold" hidden>勝利報酬を受け取る</button><button type="button" data-home>中断して保存</button><button id="battleClose">地図へ戻る</button></div><p class="preview-note">戦闘中は、回答したときだけ行動が進みます。途中の状態は自動保存されます。</p></dialog>
-<dialog id="lessonDialog" aria-labelledby="lessonTitle"><p id="lessonModeTag" class="eyebrow">LEARN · 基礎確認</p><h2 id="lessonTitle"></h2><p id="lessonProgress" class="battle-conditions"></p><div class="battle-top"><div id="lessonReference" class="battle-reference" hidden></div><div id="lessonPartyStatus" class="battle-party-frame" hidden></div></div><div id="lessonDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><div id="lessonBattleHud" hidden><p id="lessonEnemyStatus"></p><canvas id="lessonEnemyCanvas" class="battle-enemy" width="480" height="80" aria-label="地域の強敵"></canvas><p id="finalWaveStatus" class="wave-status" role="status" hidden></p><section id="lessonTurnResult" class="turn-result" aria-live="polite" hidden></section></div></section><section class="fight-question" aria-label="問題"><p id="lessonLearnedNotice" class="battle-learned" role="status" hidden></p><div id="lessonCommands" hidden></div><p id="lessonPrompt" class="battle-question"></p><p id="lessonConditions" class="battle-conditions"></p><div id="lessonDiagram" hidden></div><div id="lessonActivity"></div><form id="lessonForm" class="battle-answer"><input id="lessonInput" aria-describedby="lessonInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力" aria-label="基礎確認の数値解答"><span id="lessonUnit"></span><button id="lessonSubmit" class="gold">答え合わせ</button></form><p id="lessonInputNotice" class="answer-notice" role="status" hidden></p><details id="storyGuidance" class="study-guide" hidden><summary>考える順番</summary><p id="storyGuidanceText"></p></details><div id="lessonNumberTools"></div><div id="lessonCalcTools"></div><button id="lessonCheck" class="gold" hidden>答え合わせ</button><button id="lessonHint">考え方のヒント</button><p id="lessonHintText" class="battle-conditions" hidden></p><div id="lessonFeedback" class="battle-feedback" hidden><strong id="lessonJudgment"></strong><p id="lessonExplanation"></p><details open><summary>考え方のヒント</summary><p id="lessonHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="lessonMessage" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="lessonNext" class="gold">確認を始める</button><button type="button" data-home>中断して保存</button><button id="lessonClose">地図へ戻る</button></div><p id="lessonFooter" class="preview-note">入口の基礎確認です。全範囲の施設修了とは別です。記録は自動保存されます。</p></dialog>
+<dialog id="lessonDialog" aria-labelledby="lessonTitle"><p id="lessonModeTag" class="eyebrow">LEARN · 基礎確認</p><h2 id="lessonTitle"></h2><p id="lessonProgress" class="battle-conditions"></p><div class="battle-top"><div id="lessonReference" class="battle-reference" hidden></div><div class="battle-readout"><div id="lessonPartyStatus" class="battle-party-frame" hidden></div><section id="lessonTurnResult" class="turn-result" aria-live="polite" hidden></section></div></div><div id="lessonDefeat" class="defeat-banner" role="status" hidden></div><div class="fight-columns"><section class="fight-scene" aria-label="戦場"><div id="lessonBattleHud" hidden><p id="lessonEnemyStatus"></p><canvas id="lessonEnemyCanvas" class="battle-enemy" width="480" height="80" aria-label="地域の強敵"></canvas><p id="finalWaveStatus" class="wave-status" role="status" hidden></p></div></section><section class="fight-question" aria-label="問題"><p id="lessonLearnedNotice" class="battle-learned" role="status" hidden></p><div id="lessonCommands" hidden></div><p id="lessonPrompt" class="battle-question"></p><p id="lessonConditions" class="battle-conditions"></p><div id="lessonDiagram" hidden></div><div id="lessonActivity"></div><form id="lessonForm" class="battle-answer"><input id="lessonInput" aria-describedby="lessonInputNotice" maxlength="120" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力" aria-label="基礎確認の数値解答"><span id="lessonUnit"></span><button id="lessonSubmit" class="gold">答え合わせ</button></form><p id="lessonInputNotice" class="answer-notice" role="status" hidden></p><details id="storyGuidance" class="study-guide" hidden><summary>考える順番</summary><p id="storyGuidanceText"></p></details><div id="lessonNumberTools"></div><div id="lessonCalcTools"></div><button id="lessonCheck" class="gold" hidden>答え合わせ</button><button id="lessonHint">考え方のヒント</button><p id="lessonHintText" class="battle-conditions" hidden></p><div id="lessonFeedback" class="battle-feedback" hidden><strong id="lessonJudgment"></strong><p id="lessonExplanation"></p><details open><summary>考え方のヒント</summary><p id="lessonHintsBody"></p></details></div><details class="battle-log"><summary>戦闘・学習のくわしい記録</summary><p id="lessonMessage" class="battle-outcome" role="status"></p></details></section></div><div class="battle-controls"><button id="lessonNext" class="gold">確認を始める</button><button type="button" data-home>中断して保存</button><button id="lessonClose">地図へ戻る</button></div><p id="lessonFooter" class="preview-note">入口の基礎確認です。全範囲の施設修了とは別です。記録は自動保存されます。</p></dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle"><h2 id="resetTitle">この冒険をやり直す</h2><p id="resetMessage"></p><div class="battle-controls"><button id="cancelReset">消さずに戻る</button><button id="confirmReset" class="gold">記録を消してやり直す</button></div></dialog><dialog id="underDialog" aria-labelledby="underTitle"><p class="eyebrow">UNDERGROUND</p><h2 id="underTitle">地下へ続く道</h2><p id="underStatus" class="battle-conditions"></p><div class="location-art"><img id="underPainting" alt="" hidden></div><canvas id="underCanvas" width="340" height="260" hidden inert></canvas><p id="underPrompt" class="battle-conditions"></p><button id="underAdvance" type="button" class="gold">魔王の間へ向かう</button><div class="battle-controls"><button id="challengeFinal" class="gold">魔王に挑む</button><button id="underExit">地上へ戻る</button><button data-home>ホームに戻る</button></div></dialog><dialog id="finalResultDialog" aria-labelledby="finalResultTitle">
  <section id="finalAward" aria-labelledby="finalResultTitle">
   <div class="award-content">
@@ -2000,6 +2018,16 @@ function renderBattleReference(id,question){
 const lastBattleTurnRendered=new WeakMap(),lastBattlePageRendered=new WeakMap();
 const freshBattleTurns=new WeakSet(),presentingTurns=new WeakSet();
 const counterDisplayDelay=720;
+function battleMessageLines(state){return (state.message||'').split('\n').map(line=>line.trim()).filter(Boolean)}
+function battleEventLine(message){
+ const line=document.createElement('li');
+ line.textContent=message;
+ if(/たおれた|全滅/.test(message))line.className='event-fallen';
+ else if(/撃破まで|防御を固めた|とどめ|熱をため/.test(message))line.className='event-guide';
+ else if(/反撃|全体攻撃|ダメージを受けた|ダメージを防いだ|攻撃をかわした|灼熱の波動/.test(message))line.className='event-enemy';
+ else if(/回復|復活|結界/.test(message))line.className='event-support';
+ return line;
+}
 function setEnemyDisplay(id,name,note=''){
  const status=$(id);
  status.dataset.enemyName=name;status.dataset.enemyNote=note;
@@ -2054,23 +2082,30 @@ function appendBattleOutcome(result,state,turn,showAction) {
  if(turn){
   const step=document.createElement('span');
   step.className='turn-stage-label'+(!showAction&&turn.countered?' counter':'');
-  step.textContent=showAction||!turn.countered?'味方の行動':'敵の反撃';
+  step.textContent=showAction?'味方の行動':turn.countered?'敵の反撃'
+   :battleMessageLines(state).length>(turn.actionLines??Infinity)?'戦闘の状況':'味方の行動';
   heading.append(step);
  }
  result.append(heading);
- const events=document.createElement('ul');
- events.className='turn-events';
- events.setAttribute('aria-label','行動順');
- const messages=(state.message||'').split('\n').map(line=>line.trim()).filter(Boolean);
- for(const message of showAction?messages.slice(0,turn.actionLines):messages){
-  const line=document.createElement('li');
-  line.textContent=message;
-  if(/たおれた|全滅/.test(message))line.className='event-fallen';
-  else if(/反撃|全体攻撃|ダメージを受けた|攻撃をかわした/.test(message))line.className='event-enemy';
-  else if(/回復|復活|結界/.test(message))line.className='event-support';
-  events.append(line);
+ const messages=battleMessageLines(state);
+ const actionCount=turn?.actionLines??messages.length;
+ const action=messages.slice(0,actionCount);
+ const followup=messages.slice(actionCount);
+ // Put the current event first and keep the full action order available.
+ const current=showAction?action:followup.length?followup:action;
+ const important=current.filter(line=>/撃破まで|防御を固めた|とどめ|たおれた|全滅|勝利|倒した|未達成|灼熱の波動|熱をため/.test(line));
+ const lead=document.createElement('ul');
+ lead.className='turn-spotlight';
+ for(const message of [...new Set([current[0],...important,current[1]])].filter(Boolean).slice(0,2)){
+  lead.append(battleEventLine(message));
  }
- if(events.childElementCount)result.append(events);
+ if(lead.childElementCount)result.append(lead);
+ if(!showAction&&messages.length){
+  const history=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('ul');
+  history.className='turn-history';summary.textContent='戦闘のくわしい記録';
+  events.className='turn-events';events.setAttribute('aria-label','行動順');
+  events.append(...messages.map(battleEventLine));history.append(summary,events);result.append(history);
+ }
  if(!turn)return;
  const totals=document.createElement('div');
  totals.className='turn-damage-row';
@@ -2124,7 +2159,7 @@ function renderBattleDisplay(state,isLesson=false){
  const turn=feedback?state.uiTurn:null;
  const portrait=$(isLesson?'lessonEnemyCanvas':'battleEnemy');
  if(turn&&freshBattleTurns.delete(turn)){
-  if(turn.ok&&turn.countered){
+  if(turn.ok&&(turn.countered||battleMessageLines(state).length>turn.actionLines)&&turn.actionLines){
    presentingTurns.add(turn);
    setTimeout(()=>{
     presentingTurns.delete(turn);
@@ -2196,7 +2231,8 @@ function renderBattleDisplay(state,isLesson=false){
    explanation.scrollIntoView({block:'start'});
   });
   link.className='battle-explanation-link';
-  result.append(link);
+  const controls=document.createElement('div');
+  controls.className='turn-controls';controls.append(link);result.append(controls);
  }
  const displayedTurn=turn||state.feedback;
  if(lastBattleTurnRendered.get(state)!==displayedTurn){
