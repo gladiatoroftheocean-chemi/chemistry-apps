@@ -239,15 +239,18 @@ body,button,input,select,summary{font-family:var(--reading-font)}
 .battle-reference span{font-size:15px;font-weight:700;padding:3px 7px;border:1px solid #657b9b;border-radius:5px;color:#f4f7ff;white-space:nowrap}
 .battle-top .battle-party-frame{position:static;margin:0;padding:7px 9px;background:#0c1425;border:1px solid #8ca1be;border-radius:7px}
 .battle-stage .battle-top .battle-party-frame{width:fit-content;max-width:100%}
-.battle-stage .party-status-grid{grid-template-columns:repeat(var(--party-count),minmax(0,8.4rem));gap:6px}
+.battle-stage .party-status-grid{grid-template-columns:repeat(var(--party-count),minmax(0,9.25rem));gap:6px}
 .battle-stage .combat-member{padding:5px 8px;display:block;border:1px solid #4f6685;border-radius:6px}
-.battle-stage .combat-member h3{font-size:16px;margin:0 0 3px}
-.battle-stage .combat-level{margin:2px 0 0;color:#e0e8f4;font-size:12px;line-height:1.15}
-.battle-stage .combat-resource{justify-content:flex-start;align-items:baseline;gap:3px;white-space:nowrap;line-height:1.12}
-.battle-stage .combat-resource b{font-size:16px}
-.battle-stage .combat-resource small{color:#d8e1ee;font-size:11px}
+.battle-stage .combat-member h3{font-size:20px;font-weight:850;margin:0 0 3px}
+.battle-stage .combat-member[data-combat-member="hero"]{border-color:#c8ad71}
+.battle-stage .combat-member[data-combat-member="hero"] h3{font-size:24px;color:#ffe6a5}
+.battle-stage .combat-level{margin:3px 0 0;color:#e0e8f4;font-size:16px;line-height:1.15}
+.battle-stage .combat-resource{justify-content:flex-start;align-items:baseline;gap:3px;white-space:nowrap;font-size:15px;line-height:1.12}
+.battle-stage .combat-resource b{font-family:system-ui,sans-serif;font-size:21px}
+.battle-stage .combat-resource small{font-family:system-ui,sans-serif;color:#d8e1ee;font-size:13px}
 .battle-stage .combat-resource.hp{color:#e9fff1}
-.battle-stage .combat-resource.hp b{font-size:21px;color:#b9f1c9}
+.battle-stage .combat-resource.hp b{font-size:27px;color:#b9f1c9}
+.battle-stage [data-combat-member="hero"] .combat-resource.hp b{font-size:31px}
 .battle-stage .combat-resource.mp{color:#c2dcff}
 .battle-stage .combat-member.hurt{background:#541d30;border-color:#ee8e9d}
 .battle-stage .combat-member.hurt .combat-resource.hp b{color:#ffadb8}
@@ -308,12 +311,17 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
  .battle-stage .fight-columns{display:block}
  .battle-stage .fight-scene{padding:4px 8px;margin-bottom:8px}
  .fight-question{padding:8px 10px}
- .battle-stage .combat-member{padding:4px}
- .battle-stage .combat-member h3{font-size:14px}
- .battle-stage .combat-resource{gap:2px;font-size:11px}
- .battle-stage .combat-resource b{font-size:15px}
- .battle-stage .combat-resource.hp b{font-size:19px}
+ .battle-stage .combat-member{padding:4px 3px}
+ .battle-stage .combat-member h3{font-size:17px}
+ .battle-stage .combat-member[data-combat-member="hero"] h3{font-size:21px}
+ .battle-stage .combat-resource{gap:1px;font-size:12px}
+ .battle-stage .combat-resource>span{font-family:system-ui,sans-serif}
+ .battle-stage .combat-resource.hp{flex-wrap:wrap}
+ .battle-stage .combat-resource b{font-size:17px}
+ .battle-stage .combat-resource.hp b{font-size:23px}
+ .battle-stage .combat-member[data-combat-member="hero"] .combat-resource.hp b{font-size:26px}
  .battle-stage .combat-resource small{font-size:10px}
+ .battle-stage .combat-level{font-size:14px}
  .battle-stage #lessonEnemyCanvas[data-illustration]:not([data-illustration=""],[data-illustration$="Slime"]),
  .battle-stage #battleEnemy[data-illustration]:not([data-illustration=""]),
  .battle-stage #lessonEnemyCanvas[data-illustration$="Slime"]{height:clamp(90px,13vh,125px)}
@@ -427,6 +435,9 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
 .battle-stage .battle-readout .turn-result{margin:0;flex:1 1 295px;min-width:0}
 .battle-stage .turn-spotlight{list-style:none;margin:0;padding:0;font-size:clamp(18px,2.15vw,25px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
 .turn-spotlight li+li{margin-top:3px}
+.turn-spotlight.party-action{color:#ffe0a5}
+.turn-spotlight.counter-action{color:#ffbec6}
+.turn-spotlight+.turn-spotlight{margin-top:6px;padding-top:6px;border-top:1px solid #566783}
 .turn-spotlight .event-enemy,.turn-spotlight .event-fallen{color:#ffbec6}
 .turn-spotlight .event-support{color:#b9f0d1}
 .turn-spotlight .event-guide{color:#ffe0a5}
@@ -438,6 +449,11 @@ button[aria-pressed="true"] .choice-letter{background:#182741}
 @media(max-width:720px){
  .battle-stage .battle-readout .turn-result{flex-basis:100%}
  .battle-stage .turn-spotlight{font-size:18px}
+}
+@media(max-width:355px){
+ .battle-stage .combat-resource.hp b{font-size:21px}
+ .battle-stage .combat-member[data-combat-member="hero"] .combat-resource.hp b{font-size:23px}
+ .battle-stage .combat-resource small{font-size:10px}
 }
 </style></head>
 <body><section id="homeScreen" class="home-panel" aria-labelledby="gameTitle">
@@ -2064,6 +2080,16 @@ function showEnemyHit(portrait,state,turn){
  if(turn.specialFlash)flashSpecialSpell(state);
  else{void portrait.offsetWidth;portrait.classList.add('combat-enemy-hit')}
 }
+function appendTurnSpotlight(result,lines,style,label,important){
+ if(!lines.length)return;
+ const lead=document.createElement('ul');
+ lead.className='turn-spotlight '+style;
+ lead.setAttribute('aria-label',label);
+ const extra=lines.slice(1).find(line=>important.test(line));
+ lead.append(battleEventLine(lines[0]));
+ if(extra)lead.append(battleEventLine(extra));
+ result.append(lead);
+}
 function appendBattleOutcome(result,state,turn,showAction) {
  const defeated=state.phase==='lost';
  const victory=['won','finalWon'].includes(state.phase);
@@ -2088,18 +2114,16 @@ function appendBattleOutcome(result,state,turn,showAction) {
  }
  result.append(heading);
  const messages=battleMessageLines(state);
- const actionCount=turn?.actionLines??messages.length;
+ const legacyCounter=messages.findIndex(line=>/^(?:敵が反撃|魔王の全体攻撃|魔王の灼熱の波動)|ダメージを受けた/.test(line));
+ const actionCount=turn?.actionLines??(legacyCounter<0?messages.length:legacyCounter);
  const action=messages.slice(0,actionCount);
  const followup=messages.slice(actionCount);
- // Put the current event first and keep the full action order available.
- const current=showAction?action:followup.length?followup:action;
- const important=current.filter(line=>/撃破まで|防御を固めた|とどめ|たおれた|全滅|勝利|倒した|未達成|灼熱の波動|熱をため/.test(line));
- const lead=document.createElement('ul');
- lead.className='turn-spotlight';
- for(const message of [...new Set([current[0],...important,current[1]])].filter(Boolean).slice(0,2)){
-  lead.append(battleEventLine(message));
+ appendTurnSpotlight(result,action,'party-action','味方の行動',/回復|復活|結界/);
+ if(!showAction){
+  appendTurnSpotlight(result,followup,turn?.countered||legacyCounter>=0?'counter-action':'battle-status',
+   turn?.countered||legacyCounter>=0?'敵の反撃':'戦闘の状況',
+   /全滅|たおれた|ダメージを受けた|撃破まで|防御を固めた|とどめ|勝利|倒した|未達成|毒|熱をため/);
  }
- if(lead.childElementCount)result.append(lead);
  if(!showAction&&messages.length){
   const history=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('ul');
   history.className='turn-history';summary.textContent='戦闘のくわしい記録';
